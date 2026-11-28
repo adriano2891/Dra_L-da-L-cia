@@ -128,13 +128,17 @@ export function QrCodeModal({isOpen, onClose}: QrCodeModalProps) {
       role="dialog"
       aria-modal="true"
       aria-labelledby="qr-modal-title"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#1E293B]/55 p-4 backdrop-blur-xs print:static print:bg-white print:p-0"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-[#1E293B]/55 backdrop-blur-xs sm:items-center sm:p-4 print:static print:bg-white print:p-0"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-md rounded-3xl border border-[#EFE3E5] bg-white p-6 shadow-2xl print:max-w-sm print:border-[#D9B8BE] print:shadow-none"
+        className="w-full max-h-[92dvh] overflow-y-auto rounded-t-3xl border border-[#EFE3E5] bg-white p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-2xl sm:max-w-md sm:rounded-3xl sm:p-6 print:max-h-none print:max-w-sm print:overflow-visible print:border-[#D9B8BE] print:shadow-none"
         onClick={(e) => e.stopPropagation()}
       >
+        <div className="mb-3 flex justify-center sm:hidden print:hidden" aria-hidden="true">
+          <div className="h-1 w-10 rounded-full bg-[#EFE3E5]" />
+        </div>
+
         <div className="mb-4 flex items-start justify-between gap-4 print:hidden">
           <div>
             <h2 id="qr-modal-title" className="font-serif text-xl font-semibold text-[#1E293B]">
@@ -148,7 +152,7 @@ export function QrCodeModal({isOpen, onClose}: QrCodeModalProps) {
             type="button"
             onClick={onClose}
             aria-label="Fechar janela de QR Code"
-            className="flex min-h-[40px] min-w-[40px] items-center justify-center rounded-xl border border-[#EFE3E5] text-[#5A6577] transition-colors hover:bg-[#FDF9F8] hover:text-[#1E293B] focus-visible:outline-2 focus-visible:outline-[#B86B77]"
+            className="flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-xl border border-[#EFE3E5] text-[#5A6577] transition-colors hover:bg-[#FDF9F8] hover:text-[#1E293B] focus-visible:outline-2 focus-visible:outline-[#B86B77]"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
@@ -163,7 +167,7 @@ export function QrCodeModal({isOpen, onClose}: QrCodeModalProps) {
           <button
             type="button"
             onClick={() => setQrTarget('card')}
-            className={`min-h-[40px] rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap focus-visible:outline-2 focus-visible:outline-[#B86B77] ${
+            className={`min-h-[44px] rounded-lg px-2 py-1.5 text-[11px] font-semibold transition-colors whitespace-nowrap truncate sm:px-3 sm:text-xs focus-visible:outline-2 focus-visible:outline-[#B86B77] ${
               qrTarget === 'card'
                 ? 'border border-[#EFE3E5] bg-white text-[#1E293B] shadow-xs'
                 : 'text-[#5A6577] hover:text-[#1E293B]'
@@ -174,7 +178,7 @@ export function QrCodeModal({isOpen, onClose}: QrCodeModalProps) {
           <button
             type="button"
             onClick={() => setQrTarget('whatsapp')}
-            className={`min-h-[40px] rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap focus-visible:outline-2 focus-visible:outline-[#B86B77] ${
+            className={`min-h-[44px] rounded-lg px-2 py-1.5 text-[11px] font-semibold transition-colors whitespace-nowrap truncate sm:px-3 sm:text-xs focus-visible:outline-2 focus-visible:outline-[#B86B77] ${
               qrTarget === 'whatsapp'
                 ? 'border border-[#EFE3E5] bg-white text-[#229A5E] shadow-xs'
                 : 'text-[#5A6577] hover:text-[#1E293B]'
@@ -185,7 +189,7 @@ export function QrCodeModal({isOpen, onClose}: QrCodeModalProps) {
         </div>
 
         {/* Printable Commercial Card Preview */}
-        <div className="rounded-2xl border border-[#EFE3E5] bg-[#FDF9F8] p-5 text-center">
+        <div className="rounded-2xl border border-[#EFE3E5] bg-[#FDF9F8] p-4 text-center sm:p-5">
           <p className="text-[11px] font-semibold tracking-[0.06em] text-[#B86B77]">
             {DOCTOR_PROFILE.specialtyKicker}
           </p>
@@ -196,7 +200,7 @@ export function QrCodeModal({isOpen, onClose}: QrCodeModalProps) {
             Clínica Docta (Telheiras, Lisboa) · Clínica 4Kids (Cascais)
           </p>
 
-          <div className="mx-auto my-4 flex h-48 w-48 items-center justify-center rounded-2xl border border-[#EFE3E5] bg-white p-3">
+          <div className="mx-auto my-4 flex h-40 w-40 items-center justify-center rounded-2xl border border-[#EFE3E5] bg-white p-3 sm:h-48 sm:w-48">
             {qrDataUrl ? (
               <img
                 src={qrDataUrl}
@@ -208,7 +212,7 @@ export function QrCodeModal({isOpen, onClose}: QrCodeModalProps) {
             )}
           </div>
 
-          <p className="text-xs font-semibold text-[#1E293B] tabular-nums">
+          <p className="break-words text-xs font-semibold text-[#1E293B] tabular-nums">
             {DOCTOR_PROFILE.phoneDisplay} · {DOCTOR_PROFILE.email}
           </p>
           <p className="mt-1 text-[11px] text-[#5A6577]">
@@ -219,7 +223,7 @@ export function QrCodeModal({isOpen, onClose}: QrCodeModalProps) {
         </div>
 
         {/* Export & Print Controls */}
-        <div className="mt-5 grid grid-cols-2 gap-2.5 print:hidden">
+        <div className="mt-5 grid grid-cols-1 gap-2.5 min-[360px]:grid-cols-2 print:hidden">
           <button
             type="button"
             onClick={handleDownloadPng}

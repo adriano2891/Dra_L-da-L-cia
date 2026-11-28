@@ -1,4 +1,4 @@
-import {useState} from 'react';
+import {useEffect, useState} from 'react';
 import {
   Check,
   Copy,
@@ -36,6 +36,53 @@ export default function App() {
   const [vcardSaved, setVcardSaved] = useState(false);
   const [isQrOpen, setIsQrOpen] = useState(false);
   const [bookingClinic, setBookingClinic] = useState<ClinicId | null>(null);
+  const [activeSection, setActiveSection] = useState<
+    'clinicas' | 'atendimento' | 'formacao' | 'duvidas'
+  >('clinicas');
+  const [highlightedSection, setHighlightedSection] = useState<string | null>(null);
+
+  useEffect(() => {
+    const sectionIds = ['clinicas', 'atendimento', 'formacao', 'duvidas'] as const;
+    const elements = sectionIds
+      .map((id) => document.getElementById(id))
+      .filter((el): el is HTMLElement => el !== null);
+
+    if (elements.length === 0) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+        if (visible[0]?.target.id) {
+          const id = visible[0].target.id as (typeof sectionIds)[number];
+          setActiveSection(id);
+        }
+      },
+      {rootMargin: '-120px 0px -55% 0px', threshold: 0.1}
+    );
+
+    elements.forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
+  }, []);
+
+  const handleNavigateSection = (
+    sectionId: 'clinicas' | 'atendimento' | 'formacao' | 'duvidas' | 'contacto'
+  ) => {
+    if (sectionId !== 'contacto') {
+      setActiveSection(sectionId);
+      setHighlightedSection(sectionId);
+    }
+    const target = document.getElementById(sectionId);
+    if (target) {
+      target.scrollIntoView({behavior: 'smooth', block: 'start'});
+    }
+    if (sectionId !== 'contacto') {
+      window.setTimeout(() => {
+        setHighlightedSection((prev) => (prev === sectionId ? null : prev));
+      }, 1100);
+    }
+  };
 
   const whatsappPreview = buildWhatsAppMessage(selectedClinic, selectedReason, childNote);
 
@@ -92,12 +139,17 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-[linear-gradient(180deg,#F7EAEB_0%,#FDF9F8_34%,#FDF9F8_100%)] text-[#1E293B]">
+    <div className="min-h-screen overflow-x-clip bg-[linear-gradient(180deg,#F7EAEB_0%,#FDF9F8_34%,#FDF9F8_100%)] text-[#1E293B]">
       {/* 3-Zone Top Bar */}
-      <header className="border-b border-[#EFE3E5]/90 bg-[#FDF9F8]/90 backdrop-blur-sm print:hidden">
-        <div className="mx-auto flex max-w-5xl items-center justify-between gap-8 px-4 py-3.5 sm:px-6">
+      <header className="border-b border-[#EFE3E5]/90 bg-[#FDF9F8]/95 backdrop-blur-md md:sticky md:top-0 md:z-30 print:hidden">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:gap-8 sm:px-6 sm:py-3.5">
           <a
             href="#top"
+            onClick={(e) => {
+              e.preventDefault();
+              window.scrollTo({top: 0, behavior: 'smooth'});
+              setActiveSection('clinicas');
+            }}
             className="font-serif text-lg font-bold tracking-tight text-[#1E293B] whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#B86B77]"
           >
             {DOCTOR_PROFILE.name}
@@ -105,54 +157,84 @@ export default function App() {
 
           <nav
             aria-label="Navegação principal"
-            className="hidden items-center gap-6 text-sm font-medium text-[#5A6577] md:flex"
+            className="hidden items-center gap-6 text-sm font-medium md:flex"
           >
-            <a
-              href="#clinicas"
-              className="whitespace-nowrap shrink-0 transition-colors duration-150 hover:text-[#1E293B] hover:underline hover:underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#B86B77]"
-            >
-              Clínicas
-            </a>
-            <a
-              href="#atendimento"
-              className="whitespace-nowrap shrink-0 transition-colors duration-150 hover:text-[#1E293B] hover:underline hover:underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#B86B77]"
-            >
-              Atendimento
-            </a>
-            <a
-              href="#formacao"
-              className="whitespace-nowrap shrink-0 transition-colors duration-150 hover:text-[#1E293B] hover:underline hover:underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#B86B77]"
-            >
-              Formação
-            </a>
-            <a
-              href="#duvidas"
-              className="whitespace-nowrap shrink-0 transition-colors duration-150 hover:text-[#1E293B] hover:underline hover:underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#B86B77]"
-            >
-              Dúvidas
-            </a>
+            {(
+              [
+                {id: 'clinicas', label: 'Clínicas'},
+                {id: 'atendimento', label: 'Atendimento'},
+                {id: 'formacao', label: 'Formação'},
+                {id: 'duvidas', label: 'Dúvidas'},
+              ] as const
+            ).map((navItem) => {
+              const isActive = activeSection === navItem.id;
+              return (
+                <button
+                  key={navItem.id}
+                  type="button"
+                  onClick={() => handleNavigateSection(navItem.id)}
+                  aria-current={isActive ? 'location' : undefined}
+                  className={`cursor-pointer whitespace-nowrap shrink-0 py-1 transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#B86B77] ${
+                    isActive
+                      ? 'font-semibold text-[#B86B77] underline decoration-[#B86B77] decoration-2 underline-offset-8'
+                      : 'text-[#5A6577] hover:text-[#1E293B] hover:underline hover:underline-offset-8'
+                  }`}
+                >
+                  {navItem.label}
+                </button>
+              );
+            })}
           </nav>
 
           <button
             type="button"
             onClick={() => setBookingClinic(selectedClinic)}
-            className="inline-flex min-h-[40px] items-center justify-center rounded-xl bg-[#229A5E] px-4 py-2 text-xs font-semibold text-white transition-colors duration-150 hover:bg-[#1C824F] whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#229A5E]"
+            className="inline-flex min-h-[44px] cursor-pointer items-center justify-center rounded-xl bg-[#229A5E] px-3.5 py-2 text-xs font-semibold text-white transition-colors duration-150 hover:bg-[#1C824F] whitespace-nowrap shrink-0 sm:min-h-[40px] sm:px-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#229A5E]"
           >
             Agendar Consulta
           </button>
         </div>
       </header>
 
+      {/* Mobile Quick-Jump Strip (non-sticky, touch-friendly) */}
+      <nav
+        aria-label="Acesso rápido às secções"
+        className="no-scrollbar flex items-center gap-1.5 overflow-x-auto border-b border-[#EFE3E5]/80 bg-white/75 px-4 py-2 md:hidden print:hidden"
+      >
+        {(
+          [
+            {id: 'clinicas', label: 'Clínicas'},
+            {id: 'atendimento', label: 'Atendimento'},
+            {id: 'formacao', label: 'Formação'},
+            {id: 'duvidas', label: 'Dúvidas'},
+            {id: 'contacto', label: 'Contactos'},
+          ] as const
+        ).map((item) => (
+          <button
+            key={item.id}
+            type="button"
+            onClick={() => handleNavigateSection(item.id)}
+            className={`min-h-[40px] shrink-0 rounded-xl px-3 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap ${
+              activeSection === item.id
+                ? 'bg-[#F7EAEB] text-[#B86B77]'
+                : 'text-[#5A6577] hover:bg-[#FDF9F8] hover:text-[#1E293B]'
+            }`}
+          >
+            {item.label}
+          </button>
+        ))}
+      </nav>
+
       {/* Main Content */}
       <main
         id="top"
-        className="mx-auto max-w-5xl px-4 py-6 pb-24 sm:px-6 sm:py-10 md:pb-12 print:hidden"
+        className="mx-auto max-w-6xl px-4 py-5 pb-24 sm:px-6 sm:py-8 md:py-10 md:pb-12 print:hidden"
       >
-        <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-[410px_1fr] lg:gap-10">
+        <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-[400px_1fr] lg:gap-10 xl:grid-cols-[420px_1fr]">
           {/* Left Column: High-Conversion Digital Business Card */}
           <section
             aria-label="Cartão digital de apresentação e marcação"
-            className="mx-auto w-full max-w-[440px] rounded-[28px] border border-[#EFE3E5] bg-white p-6 text-center shadow-[0_16px_40px_rgba(184,107,119,0.12)] sm:p-7 lg:sticky lg:top-6 lg:max-w-none"
+            className="mx-auto w-full max-w-[460px] rounded-[28px] border border-[#EFE3E5] bg-white p-5 text-center shadow-[0_16px_40px_rgba(184,107,119,0.12)] sm:p-7 md:max-w-2xl lg:sticky lg:top-24 lg:max-w-none"
           >
             {/* Portrait Frame */}
             <div className="mx-auto mb-4 aspect-square h-36 w-36 shrink-0 rounded-full bg-gradient-to-br from-[#B86B77] to-[#E3A5AE] p-[3px] shadow-[0_6px_18px_rgba(184,107,119,0.18)]">
@@ -198,12 +280,12 @@ export default function App() {
                 <div
                   role="group"
                   aria-label="Selecionar clínica para agendamento"
-                  className="grid grid-cols-3 gap-1 rounded-xl border border-[#EFE3E5] bg-white p-1"
+                  className="grid grid-cols-1 gap-1 rounded-xl border border-[#EFE3E5] bg-white p-1 min-[360px]:grid-cols-3"
                 >
                   <button
                     type="button"
                     onClick={() => setSelectedClinic('any')}
-                    className={`min-h-[38px] rounded-lg px-2 py-1.5 text-xs font-semibold transition-colors duration-150 whitespace-nowrap truncate focus-visible:outline-2 focus-visible:outline-[#B86B77] ${
+                    className={`min-h-[44px] rounded-lg px-2 py-1.5 text-xs font-semibold transition-colors duration-150 whitespace-nowrap truncate sm:min-h-[40px] focus-visible:outline-2 focus-visible:outline-[#B86B77] ${
                       selectedClinic === 'any'
                         ? 'bg-[#F7EAEB] text-[#B86B77]'
                         : 'text-[#5A6577] hover:text-[#1E293B]'
@@ -214,7 +296,7 @@ export default function App() {
                   <button
                     type="button"
                     onClick={() => setSelectedClinic('docta')}
-                    className={`min-h-[38px] rounded-lg px-2 py-1.5 text-xs font-semibold transition-colors duration-150 whitespace-nowrap truncate focus-visible:outline-2 focus-visible:outline-[#B86B77] ${
+                    className={`min-h-[44px] rounded-lg px-2 py-1.5 text-xs font-semibold transition-colors duration-150 whitespace-nowrap truncate sm:min-h-[40px] focus-visible:outline-2 focus-visible:outline-[#B86B77] ${
                       selectedClinic === 'docta'
                         ? 'bg-[#F7EAEB] text-[#B86B77]'
                         : 'text-[#5A6577] hover:text-[#1E293B]'
@@ -225,7 +307,7 @@ export default function App() {
                   <button
                     type="button"
                     onClick={() => setSelectedClinic('4kids')}
-                    className={`min-h-[38px] rounded-lg px-2 py-1.5 text-xs font-semibold transition-colors duration-150 whitespace-nowrap truncate focus-visible:outline-2 focus-visible:outline-[#B86B77] ${
+                    className={`min-h-[44px] rounded-lg px-2 py-1.5 text-xs font-semibold transition-colors duration-150 whitespace-nowrap truncate sm:min-h-[40px] focus-visible:outline-2 focus-visible:outline-[#B86B77] ${
                       selectedClinic === '4kids'
                         ? 'bg-[#F7EAEB] text-[#B86B77]'
                         : 'text-[#5A6577] hover:text-[#1E293B]'
@@ -243,7 +325,7 @@ export default function App() {
                 <div
                   role="group"
                   aria-label="Selecionar motivo da consulta"
-                  className="grid grid-cols-2 gap-1.5"
+                  className="grid grid-cols-1 gap-1.5 min-[360px]:grid-cols-2"
                 >
                   {APPOINTMENT_REASONS.map((reason) => {
                     const active = selectedReason === reason.id;
@@ -252,7 +334,7 @@ export default function App() {
                         key={reason.id}
                         type="button"
                         onClick={() => setSelectedReason(reason.id)}
-                        className={`min-h-[40px] rounded-xl border px-2.5 py-1.5 text-left text-xs font-semibold transition-colors duration-150 truncate focus-visible:outline-2 focus-visible:outline-[#B86B77] ${
+                        className={`min-h-[44px] rounded-xl border px-2.5 py-1.5 text-left text-xs font-semibold transition-colors duration-150 truncate focus-visible:outline-2 focus-visible:outline-[#B86B77] ${
                           active
                             ? 'border-[#B86B77] bg-white text-[#B86B77]'
                             : 'border-[#EFE3E5] bg-white text-[#5A6577] hover:border-[#D9B8BE] hover:text-[#1E293B]'
@@ -279,11 +361,11 @@ export default function App() {
                   value={childNote}
                   onChange={(e) => setChildNote(e.target.value)}
                   placeholder="Ex.: Maria, 3 anos"
-                  className="min-h-[40px] w-full rounded-xl border border-[#EFE3E5] bg-white px-3 py-2 text-xs text-[#1E293B] placeholder:text-[#8A94A6] focus:border-[#B86B77] focus:outline-none"
+                  className="min-h-[44px] w-full rounded-xl border border-[#EFE3E5] bg-white px-3 py-2 text-[16px] text-[#1E293B] placeholder:text-[#8A94A6] focus:border-[#B86B77] focus:outline-none sm:text-xs"
                 />
               </div>
 
-              <p className="border-t border-[#EFE3E5] pt-2.5 text-[11px] leading-relaxed text-[#5A6577]">
+              <p className="break-words border-t border-[#EFE3E5] pt-2.5 text-[11px] leading-relaxed text-[#5A6577]">
                 <span className="font-semibold text-[#1E293B]">Pré-visualização: </span>
                 &ldquo;{whatsappPreview}&rdquo;
               </p>
@@ -293,11 +375,11 @@ export default function App() {
             <button
               type="button"
               onClick={() => setBookingClinic(selectedClinic)}
-              className="mb-3.5 flex min-h-[58px] w-full flex-col items-center justify-center rounded-2xl bg-[#229A5E] px-5 py-3.5 text-white shadow-[0_8px_20px_rgba(34,154,94,0.24)] transition-all duration-150 hover:bg-[#1C824F] active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#229A5E]"
+              className="mb-3.5 flex min-h-[58px] w-full cursor-pointer flex-col items-center justify-center rounded-2xl bg-[#229A5E] px-4 py-3.5 text-white shadow-[0_8px_20px_rgba(34,154,94,0.24)] transition-all duration-150 hover:bg-[#1C824F] active:scale-[0.99] sm:px-5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#229A5E]"
             >
-              <span className="flex items-center gap-2 text-[15px] font-bold whitespace-nowrap">
+              <span className="flex flex-wrap items-center justify-center gap-2 text-[13.5px] font-bold leading-snug sm:text-[15px]">
                 <MessageCircle className="h-[18px] w-[18px] shrink-0" aria-hidden="true" />
-                Agendar Consulta pelo WhatsApp
+                <span>Agendar Consulta pelo WhatsApp</span>
               </span>
               <span className="mt-0.5 text-xs font-normal text-white/90 tabular-nums">
                 {DOCTOR_PROFILE.phoneDisplay} · Tlm e WhatsApp
@@ -309,7 +391,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => setIsQrOpen(true)}
-                className="inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-xl bg-[#FDF9F8] px-2.5 py-2 text-[#1E293B] transition-colors duration-150 hover:bg-[#F7EAEB] hover:text-[#B86B77] whitespace-nowrap focus-visible:outline-2 focus-visible:outline-[#B86B77]"
+                className="inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-[#FDF9F8] px-2.5 py-2 text-[#1E293B] transition-colors duration-150 hover:bg-[#F7EAEB] hover:text-[#B86B77] whitespace-nowrap truncate focus-visible:outline-2 focus-visible:outline-[#B86B77]"
               >
                 <QrCode className="h-3.5 w-3.5 text-[#B86B77] shrink-0" aria-hidden="true" />
                 <span>QR Code</span>
@@ -318,7 +400,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={handleDownloadVCard}
-                className="inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-xl bg-[#FDF9F8] px-2.5 py-2 transition-colors duration-150 hover:bg-[#F7EAEB] hover:text-[#1E293B] whitespace-nowrap focus-visible:outline-2 focus-visible:outline-[#B86B77]"
+                className="inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-[#FDF9F8] px-2.5 py-2 transition-colors duration-150 hover:bg-[#F7EAEB] hover:text-[#1E293B] whitespace-nowrap truncate focus-visible:outline-2 focus-visible:outline-[#B86B77]"
               >
                 {vcardSaved ? (
                   <Check className="h-3.5 w-3.5 text-[#229A5E] shrink-0" aria-hidden="true" />
@@ -331,7 +413,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={handleCopyPhone}
-                className="inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-xl bg-[#FDF9F8] px-2.5 py-2 transition-colors duration-150 hover:bg-[#F7EAEB] hover:text-[#1E293B] whitespace-nowrap focus-visible:outline-2 focus-visible:outline-[#B86B77]"
+                className="inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-[#FDF9F8] px-2.5 py-2 transition-colors duration-150 hover:bg-[#F7EAEB] hover:text-[#1E293B] whitespace-nowrap truncate focus-visible:outline-2 focus-visible:outline-[#B86B77]"
               >
                 {copiedPhone ? (
                   <Check className="h-3.5 w-3.5 text-[#229A5E] shrink-0" aria-hidden="true" />
@@ -344,7 +426,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={handleShareProfile}
-                className="inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-xl bg-[#FDF9F8] px-2.5 py-2 transition-colors duration-150 hover:bg-[#F7EAEB] hover:text-[#1E293B] whitespace-nowrap focus-visible:outline-2 focus-visible:outline-[#B86B77]"
+                className="inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-[#FDF9F8] px-2.5 py-2 transition-colors duration-150 hover:bg-[#F7EAEB] hover:text-[#1E293B] whitespace-nowrap truncate focus-visible:outline-2 focus-visible:outline-[#B86B77]"
               >
                 {shareFeedback !== 'idle' ? (
                   <Check className="h-3.5 w-3.5 text-[#229A5E] shrink-0" aria-hidden="true" />
@@ -363,9 +445,15 @@ export default function App() {
           </section>
 
           {/* Right Column: Commercial Authority, Clinics, Timeline & FAQ */}
-          <div className="mx-auto w-full max-w-[440px] space-y-8 lg:max-w-none">
+          <div className="mx-auto w-full max-w-[460px] space-y-8 md:max-w-2xl lg:max-w-none">
             {/* Section 1: Locais de Atendimento */}
-            <section id="clinicas" aria-labelledby="heading-clinicas">
+            <section
+              id="clinicas"
+              aria-labelledby="heading-clinicas"
+              className={`scroll-mt-24 rounded-3xl transition-shadow duration-200 ${
+                highlightedSection === 'clinicas' ? 'ring-2 ring-[#B86B77]/35 ring-offset-4 ring-offset-[#FDF9F8]' : ''
+              }`}
+            >
               <div className="mb-3 flex items-baseline justify-between gap-4">
                 <h2
                   id="heading-clinicas"
@@ -437,7 +525,9 @@ export default function App() {
             <section
               id="atendimento"
               aria-labelledby="heading-atendimento"
-              className="rounded-3xl border border-[#EFE3E5] bg-white p-6 sm:p-7"
+              className={`scroll-mt-24 rounded-3xl border border-[#EFE3E5] bg-white p-6 transition-shadow duration-200 sm:p-7 ${
+                highlightedSection === 'atendimento' ? 'ring-2 ring-[#B86B77]/40' : ''
+              }`}
             >
               <div className="mb-5 flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
                 <div>
@@ -484,7 +574,9 @@ export default function App() {
             <section
               id="formacao"
               aria-labelledby="heading-formacao"
-              className="rounded-3xl border border-[#EFE3E5] bg-white p-6 sm:p-7"
+              className={`scroll-mt-24 rounded-3xl border border-[#EFE3E5] bg-white p-6 transition-shadow duration-200 sm:p-7 ${
+                highlightedSection === 'formacao' ? 'ring-2 ring-[#B86B77]/40' : ''
+              }`}
             >
               <div className="mb-5 flex items-center justify-between gap-4">
                 <div>
@@ -531,7 +623,9 @@ export default function App() {
             <section
               id="duvidas"
               aria-labelledby="heading-duvidas"
-              className="rounded-3xl border border-[#EFE3E5] bg-white p-6 sm:p-7"
+              className={`scroll-mt-24 rounded-3xl border border-[#EFE3E5] bg-white p-6 transition-shadow duration-200 sm:p-7 ${
+                highlightedSection === 'duvidas' ? 'ring-2 ring-[#B86B77]/40' : ''
+              }`}
             >
               <h2
                 id="heading-duvidas"
@@ -552,12 +646,12 @@ export default function App() {
       {/* Structured Clinic Directory Footer */}
       <footer
         id="contacto"
-        className="mt-8 border-t border-[#EFE3E5] bg-white pt-10 pb-28 text-left text-xs text-[#5A6577] md:pb-10 print:hidden"
+        className="mt-8 scroll-mt-24 border-t border-[#EFE3E5] bg-white pt-10 pb-28 text-left text-xs text-[#5A6577] md:pb-10 print:hidden"
       >
-        <div className="mx-auto max-w-5xl px-4 sm:px-6">
-          <div className="grid grid-cols-1 gap-6 md:grid-cols-[1.05fr_1fr_1fr] md:gap-8">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6">
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-[1.05fr_1fr_1fr] lg:gap-8">
             {/* Column 1: Doctor Identity & Direct Contact */}
-            <div className="flex flex-col justify-between space-y-4">
+            <div className="flex flex-col justify-between space-y-4 sm:col-span-2 lg:col-span-1">
               <div>
                 <p className="text-[11px] font-semibold tracking-[0.06em] text-[#B86B77]">
                   {DOCTOR_PROFILE.specialtyKicker}
@@ -565,19 +659,19 @@ export default function App() {
                 <h2 className="mt-1 font-serif text-lg font-semibold text-[#1E293B]">
                   {DOCTOR_PROFILE.fullName}
                 </h2>
-                <p className="mt-2 max-w-[34ch] text-xs leading-relaxed text-[#5A6577]">
+                <p className="mt-2 max-w-[38ch] text-xs leading-relaxed text-[#5A6577]">
                   {DOCTOR_PROFILE.bio}
                 </p>
               </div>
 
-              <div className="space-y-1.5 border-t border-[#EFE3E5] pt-4">
+              <div className="space-y-1 border-t border-[#EFE3E5] pt-4">
                 <div>
                   <span className="block text-[11px] font-semibold text-[#1E293B]">
                     Contacto direto
                   </span>
                   <a
                     href={DOCTOR_PROFILE.phoneHref}
-                    className="mt-0.5 inline-block text-sm font-semibold text-[#1E293B] tabular-nums transition-colors hover:text-[#B86B77]"
+                    className="inline-flex min-h-[44px] items-center text-sm font-semibold text-[#1E293B] tabular-nums transition-colors hover:text-[#B86B77] sm:min-h-[32px]"
                   >
                     {DOCTOR_PROFILE.phoneDisplay}
                   </a>
@@ -585,7 +679,7 @@ export default function App() {
                 <div>
                   <a
                     href={`mailto:${DOCTOR_PROFILE.email}`}
-                    className="inline-block text-xs font-medium text-[#5A6577] transition-colors hover:text-[#B86B77]"
+                    className="inline-flex min-h-[44px] items-center break-all text-xs font-medium text-[#5A6577] transition-colors hover:text-[#B86B77] sm:min-h-[28px]"
                   >
                     {DOCTOR_PROFILE.email}
                   </a>
@@ -626,12 +720,12 @@ export default function App() {
                     <span className="block text-[11px] font-semibold text-[#1E293B]">
                       Telefones
                     </span>
-                    <ul className="mt-1 space-y-1">
+                    <ul className="mt-1 space-y-0.5">
                       {clinic.phones.map((phone) => (
                         <li key={phone}>
                           <a
                             href={`tel:${phone.replace(/\s+/g, '')}`}
-                            className="inline-flex items-center gap-1.5 text-xs font-medium text-[#1E293B] tabular-nums transition-colors hover:text-[#B86B77]"
+                            className="inline-flex min-h-[44px] items-center gap-1.5 text-xs font-medium text-[#1E293B] tabular-nums transition-colors hover:text-[#B86B77] sm:min-h-[30px]"
                           >
                             <span>{phone}</span>
                             {phone === DOCTOR_PROFILE.phoneDisplay && (
@@ -651,7 +745,7 @@ export default function App() {
                     href={clinic.website}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex min-h-[36px] items-center gap-1 text-xs font-semibold text-[#B86B77] transition-colors hover:text-[#96505B]"
+                    className="inline-flex min-h-[44px] items-center gap-1 text-xs font-semibold text-[#B86B77] transition-colors hover:text-[#96505B] sm:min-h-[36px]"
                   >
                     <span>{clinic.websiteDisplay}</span>
                     <ExternalLink className="h-3 w-3 shrink-0" aria-hidden="true" />
@@ -661,7 +755,7 @@ export default function App() {
                     href={clinic.mapsUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex min-h-[36px] items-center gap-1 text-xs font-semibold text-[#1E293B] transition-colors hover:text-[#B86B77]"
+                    className="inline-flex min-h-[44px] items-center gap-1 text-xs font-semibold text-[#1E293B] transition-colors hover:text-[#B86B77] sm:min-h-[36px]"
                   >
                     <span>Ver mapa</span>
                     <ExternalLink className="h-3 w-3 shrink-0" aria-hidden="true" />
@@ -672,12 +766,16 @@ export default function App() {
           </div>
 
           <div className="mt-8 flex flex-col items-center justify-between gap-2 border-t border-[#EFE3E5] pt-5 text-[11px] text-[#5A6577] sm:flex-row">
-            <p>
+            <p className="text-center sm:text-left">
               {DOCTOR_PROFILE.fullName} · {DOCTOR_PROFILE.specialty}
             </p>
             <a
               href="#top"
-              className="font-semibold text-[#1E293B] transition-colors hover:text-[#B86B77]"
+              onClick={(e) => {
+                e.preventDefault();
+                window.scrollTo({top: 0, behavior: 'smooth'});
+              }}
+              className="inline-flex min-h-[44px] items-center font-semibold text-[#1E293B] transition-colors hover:text-[#B86B77] sm:min-h-[32px]"
             >
               Voltar ao topo
             </a>
@@ -689,13 +787,13 @@ export default function App() {
       {!isQrOpen && !bookingClinic && (
         <div
           aria-label="Ações rápidas de agendamento"
-          className="fixed inset-x-0 bottom-0 z-40 border-t border-[#EFE3E5] bg-white/95 px-3 py-2 backdrop-blur-md md:hidden print:hidden"
+          className="fixed inset-x-0 bottom-0 z-40 border-t border-[#EFE3E5] bg-white/95 px-3 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] backdrop-blur-md md:hidden print:hidden"
         >
-          <div className="mx-auto flex max-w-[440px] items-center gap-2">
+          <div className="mx-auto flex max-w-[460px] items-center gap-2">
             <button
               type="button"
               onClick={() => setBookingClinic(selectedClinic)}
-              className="flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-xl bg-[#229A5E] px-4 py-2 text-xs font-bold text-white shadow-sm transition-colors hover:bg-[#1C824F] whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#229A5E]"
+              className="flex min-h-[44px] flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#229A5E] px-3 py-2 text-xs font-bold text-white shadow-sm transition-colors hover:bg-[#1C824F] whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#229A5E]"
             >
               <MessageCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
               Agendar pelo WhatsApp

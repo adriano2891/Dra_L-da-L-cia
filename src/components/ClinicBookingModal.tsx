@@ -166,13 +166,17 @@ export function ClinicBookingModal({
             type="button"
             onClick={onClose}
             aria-label="Fechar formulário de agendamento"
-            className="flex min-h-[40px] min-w-[40px] shrink-0 items-center justify-center rounded-xl border border-[#EFE3E5] text-[#5A6577] transition-colors hover:bg-[#FDF9F8] hover:text-[#1E293B] focus-visible:outline-2 focus-visible:outline-[#B86B77]"
+            className="flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-xl border border-[#EFE3E5] text-[#5A6577] transition-colors hover:bg-[#FDF9F8] hover:text-[#1E293B] focus-visible:outline-2 focus-visible:outline-[#B86B77]"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} noValidate className="space-y-5 px-5 py-5 sm:px-6">
+        <form
+          onSubmit={handleSubmit}
+          noValidate
+          className="space-y-5 px-5 py-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:px-6"
+        >
           {/* Clinic Switcher */}
           <div>
             <span className="mb-1.5 block text-xs font-semibold text-[#1E293B]">
@@ -181,12 +185,12 @@ export function ClinicBookingModal({
             <div
               role="group"
               aria-label="Alterar clínica"
-              className="grid grid-cols-3 gap-1 rounded-xl border border-[#EFE3E5] bg-[#FDF9F8] p-1"
+              className="grid grid-cols-1 gap-1 rounded-xl border border-[#EFE3E5] bg-[#FDF9F8] p-1 min-[360px]:grid-cols-3"
             >
               <button
                 type="button"
                 onClick={() => onClinicChange('any')}
-                className={`min-h-[40px] rounded-lg px-2 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap truncate focus-visible:outline-2 focus-visible:outline-[#B86B77] ${
+                className={`min-h-[44px] rounded-lg px-2 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap truncate focus-visible:outline-2 focus-visible:outline-[#B86B77] ${
                   clinicId === 'any'
                     ? 'border border-[#EFE3E5] bg-white text-[#B86B77] shadow-xs'
                     : 'text-[#5A6577] hover:text-[#1E293B]'
@@ -201,7 +205,7 @@ export function ClinicBookingModal({
                     key={loc.id}
                     type="button"
                     onClick={() => onClinicChange(loc.id)}
-                    className={`min-h-[40px] rounded-lg px-2 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap truncate focus-visible:outline-2 focus-visible:outline-[#B86B77] ${
+                    className={`min-h-[44px] rounded-lg px-2 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap truncate focus-visible:outline-2 focus-visible:outline-[#B86B77] ${
                       selected
                         ? 'border border-[#EFE3E5] bg-white text-[#B86B77] shadow-xs'
                         : 'text-[#5A6577] hover:text-[#1E293B]'
@@ -238,7 +242,7 @@ export function ClinicBookingModal({
                     if (errors.guardianName) setErrors((prev) => ({...prev, guardianName: undefined}));
                   }}
                   placeholder="Ex.: Ana Ferreira"
-                  className={`min-h-[44px] w-full rounded-xl border bg-[#FDF9F8] px-3.5 py-2 text-sm text-[#1E293B] placeholder:text-[#8A94A6] focus:bg-white focus:outline-none ${
+                  className={`min-h-[44px] w-full rounded-xl border bg-[#FDF9F8] px-3.5 py-2 text-[16px] text-[#1E293B] placeholder:text-[#8A94A6] focus:bg-white focus:outline-none sm:text-sm ${
                     errors.guardianName
                       ? 'border-red-500 focus:border-red-500'
                       : 'border-[#EFE3E5] focus:border-[#B86B77]'
@@ -267,7 +271,7 @@ export function ClinicBookingModal({
                       setErrors((prev) => ({...prev, guardianPhone: undefined}));
                   }}
                   placeholder="Ex.: +351 912 345 678"
-                  className={`min-h-[44px] w-full rounded-xl border bg-[#FDF9F8] px-3.5 py-2 text-sm text-[#1E293B] tabular-nums placeholder:text-[#8A94A6] focus:bg-white focus:outline-none ${
+                  className={`min-h-[44px] w-full rounded-xl border bg-[#FDF9F8] px-3.5 py-2 text-[16px] text-[#1E293B] tabular-nums placeholder:text-[#8A94A6] focus:bg-white focus:outline-none sm:text-sm ${
                     errors.guardianPhone
                       ? 'border-red-500 focus:border-red-500'
                       : 'border-[#EFE3E5] focus:border-[#B86B77]'
@@ -304,7 +308,7 @@ export function ClinicBookingModal({
                     if (errors.patientName) setErrors((prev) => ({...prev, patientName: undefined}));
                   }}
                   placeholder="Ex.: Maria Ferreira"
-                  className={`min-h-[44px] w-full rounded-xl border bg-[#FDF9F8] px-3.5 py-2 text-sm text-[#1E293B] placeholder:text-[#8A94A6] focus:bg-white focus:outline-none ${
+                  className={`min-h-[44px] w-full rounded-xl border bg-[#FDF9F8] px-3.5 py-2 text-[16px] text-[#1E293B] placeholder:text-[#8A94A6] focus:bg-white focus:outline-none sm:text-sm ${
                     errors.patientName
                       ? 'border-red-500 focus:border-red-500'
                       : 'border-[#EFE3E5] focus:border-[#B86B77]'
@@ -332,7 +336,7 @@ export function ClinicBookingModal({
                     if (errors.patientAge) setErrors((prev) => ({...prev, patientAge: undefined}));
                   }}
                   placeholder="Ex.: 3 anos"
-                  className={`min-h-[44px] w-full rounded-xl border bg-[#FDF9F8] px-3.5 py-2 text-sm text-[#1E293B] placeholder:text-[#8A94A6] focus:bg-white focus:outline-none ${
+                  className={`min-h-[44px] w-full rounded-xl border bg-[#FDF9F8] px-3.5 py-2 text-[16px] text-[#1E293B] placeholder:text-[#8A94A6] focus:bg-white focus:outline-none sm:text-sm ${
                     errors.patientAge
                       ? 'border-red-500 focus:border-red-500'
                       : 'border-[#EFE3E5] focus:border-[#B86B77]'
@@ -355,7 +359,7 @@ export function ClinicBookingModal({
               <span className="mb-1.5 block text-xs font-semibold text-[#1E293B]">
                 Motivo principal
               </span>
-              <div className="grid grid-cols-2 gap-1.5">
+              <div className="grid grid-cols-1 gap-1.5 min-[360px]:grid-cols-2">
                 {APPOINTMENT_REASONS.map((reason) => {
                   const active = reasonId === reason.id;
                   return (
@@ -363,7 +367,7 @@ export function ClinicBookingModal({
                       key={reason.id}
                       type="button"
                       onClick={() => setReasonId(reason.id)}
-                      className={`min-h-[42px] rounded-xl border px-3 py-2 text-left text-xs font-semibold transition-colors truncate focus-visible:outline-2 focus-visible:outline-[#B86B77] ${
+                      className={`min-h-[44px] rounded-xl border px-3 py-2 text-left text-xs font-semibold transition-colors truncate focus-visible:outline-2 focus-visible:outline-[#B86B77] ${
                         active
                           ? 'border-[#B86B77] bg-[#F7EAEB] text-[#B86B77]'
                           : 'border-[#EFE3E5] bg-[#FDF9F8] text-[#5A6577] hover:border-[#D9B8BE] hover:text-[#1E293B]'
@@ -388,7 +392,7 @@ export function ClinicBookingModal({
                       key={option.id}
                       type="button"
                       onClick={() => setShift(option.id)}
-                      className={`min-h-[40px] rounded-xl border px-2.5 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap focus-visible:outline-2 focus-visible:outline-[#B86B77] ${
+                      className={`min-h-[44px] rounded-xl border px-2.5 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap focus-visible:outline-2 focus-visible:outline-[#B86B77] ${
                         active
                           ? 'border-[#B86B77] bg-[#F7EAEB] text-[#B86B77]'
                           : 'border-[#EFE3E5] bg-[#FDF9F8] text-[#5A6577] hover:border-[#D9B8BE] hover:text-[#1E293B]'
@@ -415,7 +419,7 @@ export function ClinicBookingModal({
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
                 placeholder="Ex.: Primeira consulta de acompanhamento, febre há 2 dias, atualização vacinal..."
-                className="w-full resize-none rounded-xl border border-[#EFE3E5] bg-[#FDF9F8] px-3.5 py-2.5 text-sm text-[#1E293B] placeholder:text-[#8A94A6] focus:border-[#B86B77] focus:bg-white focus:outline-none"
+                className="w-full resize-none rounded-xl border border-[#EFE3E5] bg-[#FDF9F8] px-3.5 py-2.5 text-[16px] text-[#1E293B] placeholder:text-[#8A94A6] focus:border-[#B86B77] focus:bg-white focus:outline-none sm:text-sm"
               />
             </div>
           </div>
