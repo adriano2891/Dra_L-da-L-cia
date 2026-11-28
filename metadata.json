@@ -1,0 +1,6 @@
+{
+  "name": "Dra. Lêda Lúcia | Pediatra & Infectologista Pediátrica",
+  "description": "Cuidado pediátrico e especializado em infecções infantis com rigor científico e acolhimento. Atendimento em Lisboa (Clínica Docta) e Cascais (Clínica 4Kids).",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
