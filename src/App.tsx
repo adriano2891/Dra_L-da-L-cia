@@ -5,20 +5,19 @@ import {
   Download,
   ExternalLink,
   GraduationCap,
-  Mail,
   MapPin,
   MessageCircle,
   Phone,
   QrCode,
   Share2,
 } from 'lucide-react';
+import {ClinicBookingModal} from './components/ClinicBookingModal';
 import {FaqAccordion} from './components/FaqAccordion';
 import {QrCodeModal} from './components/QrCodeModal';
 import {
   ACADEMIC_CREDENTIALS,
   APPOINTMENT_REASONS,
   buildWhatsAppMessage,
-  buildWhatsAppUrl,
   CARE_AREAS,
   CLINIC_LOCATIONS,
   ClinicId,
@@ -36,8 +35,8 @@ export default function App() {
   const [shareFeedback, setShareFeedback] = useState<'idle' | 'copied' | 'shared'>('idle');
   const [vcardSaved, setVcardSaved] = useState(false);
   const [isQrOpen, setIsQrOpen] = useState(false);
+  const [bookingClinic, setBookingClinic] = useState<ClinicId | null>(null);
 
-  const whatsappUrl = buildWhatsAppUrl(selectedClinic, selectedReason, childNote);
   const whatsappPreview = buildWhatsAppMessage(selectedClinic, selectedReason, childNote);
 
   const handleCopyPhone = async () => {
@@ -134,14 +133,13 @@ export default function App() {
             </a>
           </nav>
 
-          <a
-            href={whatsappUrl}
-            target="_blank"
-            rel="noopener noreferrer"
+          <button
+            type="button"
+            onClick={() => setBookingClinic(selectedClinic)}
             className="inline-flex min-h-[40px] items-center justify-center rounded-xl bg-[#229A5E] px-4 py-2 text-xs font-semibold text-white transition-colors duration-150 hover:bg-[#1C824F] whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#229A5E]"
           >
             Agendar Consulta
-          </a>
+          </button>
         </div>
       </header>
 
@@ -157,7 +155,7 @@ export default function App() {
             className="mx-auto w-full max-w-[440px] rounded-[28px] border border-[#EFE3E5] bg-white p-6 text-center shadow-[0_16px_40px_rgba(184,107,119,0.12)] sm:p-7 lg:sticky lg:top-6 lg:max-w-none"
           >
             {/* Portrait Frame */}
-            <div className="mx-auto mb-4 h-32 w-32 rounded-full bg-gradient-to-br from-[#B86B77] to-[#E3A5AE] p-1">
+            <div className="mx-auto mb-4 aspect-square h-36 w-36 shrink-0 rounded-full bg-gradient-to-br from-[#B86B77] to-[#E3A5AE] p-[3px] shadow-[0_6px_18px_rgba(184,107,119,0.18)]">
               <div className="h-full w-full overflow-hidden rounded-full bg-[#F7EAEB]">
                 {!portraitError ? (
                   <img
@@ -165,7 +163,7 @@ export default function App() {
                     alt="Dra. Lêda Lúcia, Pediatra e Infectologista Pediátrica"
                     referrerPolicy="no-referrer"
                     onError={() => setPortraitError(true)}
-                    className="h-full w-full scale-[1.12] object-cover object-top"
+                    className="block h-full w-full rounded-full object-cover object-top"
                   />
                 ) : (
                   <div
@@ -292,10 +290,9 @@ export default function App() {
             </div>
 
             {/* Primary WhatsApp CTA */}
-            <a
-              href={whatsappUrl}
-              target="_blank"
-              rel="noopener noreferrer"
+            <button
+              type="button"
+              onClick={() => setBookingClinic(selectedClinic)}
               className="mb-3.5 flex min-h-[58px] w-full flex-col items-center justify-center rounded-2xl bg-[#229A5E] px-5 py-3.5 text-white shadow-[0_8px_20px_rgba(34,154,94,0.24)] transition-all duration-150 hover:bg-[#1C824F] active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#229A5E]"
             >
               <span className="flex items-center gap-2 text-[15px] font-bold whitespace-nowrap">
@@ -305,25 +302,7 @@ export default function App() {
               <span className="mt-0.5 text-xs font-normal text-white/90 tabular-nums">
                 {DOCTOR_PROFILE.phoneDisplay} · Tlm e WhatsApp
               </span>
-            </a>
-
-            {/* Secondary Direct Contact Actions */}
-            <div className="mb-4 grid grid-cols-2 gap-2.5">
-              <a
-                href={`mailto:${DOCTOR_PROFILE.email}`}
-                className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-[#EFE3E5] bg-white px-3 py-2.5 text-[13px] font-semibold text-[#1E293B] transition-colors duration-150 hover:border-[#D9B8BE] hover:bg-[#FDF9F8] whitespace-nowrap focus-visible:outline-2 focus-visible:outline-[#B86B77]"
-              >
-                <Mail className="h-4 w-4 text-[#B86B77] shrink-0" aria-hidden="true" />
-                Enviar E-mail
-              </a>
-              <a
-                href={DOCTOR_PROFILE.phoneHref}
-                className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-[#EFE3E5] bg-white px-3 py-2.5 text-[13px] font-semibold text-[#1E293B] transition-colors duration-150 hover:border-[#D9B8BE] hover:bg-[#FDF9F8] whitespace-nowrap focus-visible:outline-2 focus-visible:outline-[#B86B77]"
-              >
-                <Phone className="h-4 w-4 text-[#B86B77] shrink-0" aria-hidden="true" />
-                Ligar Agora
-              </a>
-            </div>
+            </button>
 
             {/* Commercial Sharing & Contact Utilities */}
             <div className="grid grid-cols-2 gap-2 border-t border-[#EFE3E5] pt-4 text-xs font-semibold text-[#5A6577]">
@@ -435,16 +414,17 @@ export default function App() {
 
                         <button
                           type="button"
-                          onClick={() =>
-                            setSelectedClinic((prev) => (prev === clinic.id ? 'any' : clinic.id))
-                          }
-                          className={`min-h-[40px] rounded-xl px-3 py-1.5 text-xs font-semibold transition-colors duration-150 whitespace-nowrap focus-visible:outline-2 focus-visible:outline-[#B86B77] ${
+                          onClick={() => {
+                            setSelectedClinic(clinic.id);
+                            setBookingClinic(clinic.id);
+                          }}
+                          className={`min-h-[40px] rounded-xl px-3.5 py-2 text-xs font-semibold transition-colors duration-150 whitespace-nowrap focus-visible:outline-2 focus-visible:outline-[#B86B77] ${
                             isSelected
-                              ? 'bg-[#B86B77] text-white'
-                              : 'bg-[#FDF9F8] text-[#5A6577] hover:bg-[#F7EAEB] hover:text-[#B86B77]'
+                              ? 'bg-[#B86B77] text-white hover:bg-[#A15965]'
+                              : 'bg-[#FDF9F8] text-[#1E293B] border border-[#EFE3E5] hover:bg-[#F7EAEB] hover:border-[#D9B8BE] hover:text-[#B86B77]'
                           }`}
                         >
-                          {isSelected ? 'Clínica selecionada' : 'Agendar aqui'}
+                          Agendar aqui
                         </button>
                       </div>
                     </div>
@@ -471,15 +451,14 @@ export default function App() {
                     Consulta presencial com atenção individualizada à criança e à família.
                   </p>
                 </div>
-                <a
-                  href={whatsappUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex min-h-[40px] items-center gap-1.5 self-start rounded-xl border border-[#EFE3E5] bg-[#FDF9F8] px-3.5 py-2 text-xs font-semibold text-[#1E293B] transition-colors hover:border-[#229A5E] hover:text-[#229A5E] whitespace-nowrap sm:self-auto"
+                <button
+                  type="button"
+                  onClick={() => setBookingClinic(selectedClinic)}
+                  className="inline-flex min-h-[40px] items-center gap-1.5 self-start rounded-xl border border-[#EFE3E5] bg-[#FDF9F8] px-3.5 py-2 text-xs font-semibold text-[#1E293B] transition-colors hover:border-[#229A5E] hover:text-[#229A5E] whitespace-nowrap sm:self-auto focus-visible:outline-2 focus-visible:outline-[#229A5E]"
                 >
                   <MessageCircle className="h-3.5 w-3.5 text-[#229A5E] shrink-0" aria-hidden="true" />
                   Marcar consulta
-                </a>
+                </button>
               </div>
 
               <div className="divide-y divide-[#EFE3E5]">
@@ -570,51 +549,157 @@ export default function App() {
         </div>
       </main>
 
-      {/* Quiet Footer */}
+      {/* Structured Clinic Directory Footer */}
       <footer
         id="contacto"
-        className="mt-6 border-t border-[#EFE3E5] bg-white/70 py-6 pb-24 text-center text-xs text-[#5A6577] md:pb-6 print:hidden"
+        className="mt-8 border-t border-[#EFE3E5] bg-white pt-10 pb-28 text-left text-xs text-[#5A6577] md:pb-10 print:hidden"
       >
-        <div className="mx-auto flex max-w-5xl flex-col items-center justify-between gap-3 px-4 sm:flex-row sm:px-6">
-          <p>
-            <span className="font-semibold text-[#1E293B]">{DOCTOR_PROFILE.name}</span>
-            <span aria-hidden="true"> · </span>
-            <span>{DOCTOR_PROFILE.specialty}</span>
-          </p>
-          <div className="flex flex-wrap items-center justify-center gap-4">
+        <div className="mx-auto max-w-5xl px-4 sm:px-6">
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-[1.05fr_1fr_1fr] md:gap-8">
+            {/* Column 1: Doctor Identity & Direct Contact */}
+            <div className="flex flex-col justify-between space-y-4">
+              <div>
+                <p className="text-[11px] font-semibold tracking-[0.06em] text-[#B86B77]">
+                  {DOCTOR_PROFILE.specialtyKicker}
+                </p>
+                <h2 className="mt-1 font-serif text-lg font-semibold text-[#1E293B]">
+                  {DOCTOR_PROFILE.fullName}
+                </h2>
+                <p className="mt-2 max-w-[34ch] text-xs leading-relaxed text-[#5A6577]">
+                  {DOCTOR_PROFILE.bio}
+                </p>
+              </div>
+
+              <div className="space-y-1.5 border-t border-[#EFE3E5] pt-4">
+                <div>
+                  <span className="block text-[11px] font-semibold text-[#1E293B]">
+                    Contacto direto
+                  </span>
+                  <a
+                    href={DOCTOR_PROFILE.phoneHref}
+                    className="mt-0.5 inline-block text-sm font-semibold text-[#1E293B] tabular-nums transition-colors hover:text-[#B86B77]"
+                  >
+                    {DOCTOR_PROFILE.phoneDisplay}
+                  </a>
+                </div>
+                <div>
+                  <a
+                    href={`mailto:${DOCTOR_PROFILE.email}`}
+                    className="inline-block text-xs font-medium text-[#5A6577] transition-colors hover:text-[#B86B77]"
+                  >
+                    {DOCTOR_PROFILE.email}
+                  </a>
+                </div>
+              </div>
+            </div>
+
+            {/* Columns 2 & 3: Clinic Contact Cards */}
+            {CLINIC_LOCATIONS.map((clinic) => (
+              <div
+                key={clinic.id}
+                className="flex flex-col justify-between rounded-2xl border border-[#EFE3E5] bg-[#FDF9F8] p-5"
+              >
+                <div className="space-y-3">
+                  <div className="flex items-baseline justify-between gap-2 border-b border-[#EFE3E5] pb-2.5">
+                    <h3 className="font-serif text-base font-semibold text-[#1E293B]">
+                      {clinic.companyName}
+                    </h3>
+                    <span className="text-[11px] font-semibold text-[#B86B77] shrink-0">
+                      {clinic.region}
+                    </span>
+                  </div>
+
+                  <div>
+                    <span className="block text-[11px] font-semibold text-[#1E293B]">
+                      Endereço
+                    </span>
+                    <address className="mt-0.5 not-italic leading-relaxed text-[#5A6577] tabular-nums">
+                      {clinic.addressLines.map((line) => (
+                        <span key={line} className="block">
+                          {line}
+                        </span>
+                      ))}
+                    </address>
+                  </div>
+
+                  <div>
+                    <span className="block text-[11px] font-semibold text-[#1E293B]">
+                      Telefones
+                    </span>
+                    <ul className="mt-1 space-y-1">
+                      {clinic.phones.map((phone) => (
+                        <li key={phone}>
+                          <a
+                            href={`tel:${phone.replace(/\s+/g, '')}`}
+                            className="inline-flex items-center gap-1.5 text-xs font-medium text-[#1E293B] tabular-nums transition-colors hover:text-[#B86B77]"
+                          >
+                            <span>{phone}</span>
+                            {phone === DOCTOR_PROFILE.phoneDisplay && (
+                              <span className="text-[11px] font-normal text-[#5A6577]">
+                                · Direto
+                              </span>
+                            )}
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </div>
+
+                <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[#EFE3E5] pt-3">
+                  <a
+                    href={clinic.website}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex min-h-[36px] items-center gap-1 text-xs font-semibold text-[#B86B77] transition-colors hover:text-[#96505B]"
+                  >
+                    <span>{clinic.websiteDisplay}</span>
+                    <ExternalLink className="h-3 w-3 shrink-0" aria-hidden="true" />
+                  </a>
+
+                  <a
+                    href={clinic.mapsUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex min-h-[36px] items-center gap-1 text-xs font-semibold text-[#1E293B] transition-colors hover:text-[#B86B77]"
+                  >
+                    <span>Ver mapa</span>
+                    <ExternalLink className="h-3 w-3 shrink-0" aria-hidden="true" />
+                  </a>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <div className="mt-8 flex flex-col items-center justify-between gap-2 border-t border-[#EFE3E5] pt-5 text-[11px] text-[#5A6577] sm:flex-row">
+            <p>
+              {DOCTOR_PROFILE.fullName} · {DOCTOR_PROFILE.specialty}
+            </p>
             <a
-              href={`mailto:${DOCTOR_PROFILE.email}`}
-              className="transition-colors hover:text-[#1E293B]"
+              href="#top"
+              className="font-semibold text-[#1E293B] transition-colors hover:text-[#B86B77]"
             >
-              {DOCTOR_PROFILE.email}
-            </a>
-            <span aria-hidden="true">·</span>
-            <a
-              href={DOCTOR_PROFILE.phoneHref}
-              className="tabular-nums transition-colors hover:text-[#1E293B]"
-            >
-              {DOCTOR_PROFILE.phoneDisplay}
+              Voltar ao topo
             </a>
           </div>
         </div>
       </footer>
 
       {/* Mobile Sticky Conversion Bar (< 15% viewport height) */}
-      {!isQrOpen && (
+      {!isQrOpen && !bookingClinic && (
         <div
           aria-label="Ações rápidas de agendamento"
           className="fixed inset-x-0 bottom-0 z-40 border-t border-[#EFE3E5] bg-white/95 px-3 py-2 backdrop-blur-md md:hidden print:hidden"
         >
           <div className="mx-auto flex max-w-[440px] items-center gap-2">
-            <a
-              href={whatsappUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-xl bg-[#229A5E] px-4 py-2 text-xs font-bold text-white shadow-sm transition-colors hover:bg-[#1C824F] whitespace-nowrap"
+            <button
+              type="button"
+              onClick={() => setBookingClinic(selectedClinic)}
+              className="flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-xl bg-[#229A5E] px-4 py-2 text-xs font-bold text-white shadow-sm transition-colors hover:bg-[#1C824F] whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#229A5E]"
             >
               <MessageCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
               Agendar pelo WhatsApp
-            </a>
+            </button>
             <a
               href={DOCTOR_PROFILE.phoneHref}
               className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-[#EFE3E5] bg-[#FDF9F8] px-3.5 py-2 text-xs font-semibold text-[#1E293B] transition-colors hover:border-[#D9B8BE] whitespace-nowrap"
@@ -628,6 +713,18 @@ export default function App() {
 
       {/* Commercial QR Code Modal */}
       <QrCodeModal isOpen={isQrOpen} onClose={() => setIsQrOpen(false)} />
+
+      {/* Clinic Appointment Form Modal */}
+      <ClinicBookingModal
+        clinicId={bookingClinic}
+        initialReason={selectedReason}
+        initialChildNote={childNote}
+        onClose={() => setBookingClinic(null)}
+        onClinicChange={(id) => {
+          setBookingClinic(id);
+          setSelectedClinic(id);
+        }}
+      />
     </div>
   );
 }

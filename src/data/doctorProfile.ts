@@ -4,9 +4,14 @@ export type ReasonId = 'rotina' | 'infeccao' | 'vacinacao' | 'retorno';
 export interface ClinicLocation {
   id: 'docta' | '4kids';
   name: string;
+  companyName: string;
   city: string;
   region: string;
   summary: string;
+  addressLines: string[];
+  phones: string[];
+  website: string;
+  websiteDisplay: string;
   mapsUrl: string;
   whatsappContext: string;
 }
@@ -38,6 +43,7 @@ export interface FaqItem {
 
 export const DOCTOR_PROFILE = {
   name: 'Dra. Lêda Lúcia',
+  fullName: 'Dra. Lêda Lúcia Moraes Ferreira',
   shortInitials: 'LL',
   specialty: 'Pediatra & Infectologista Pediátrica',
   specialtyKicker: 'Pediatra · Infectologista Pediátrica',
@@ -46,25 +52,41 @@ export const DOCTOR_PROFILE = {
   phoneHref: 'tel:+351911526980',
   whatsappNumber: '351911526980',
   email: 'ledaluciamf@gmail.com',
-  portraitPath: '/assets/aistudio/image_4015f168.png',
+  portraitPath: '/assets/doctor-portrait.png',
 } as const;
 
 export const CLINIC_LOCATIONS: ClinicLocation[] = [
   {
     id: 'docta',
     name: 'Clínica Docta',
+    companyName: 'Docta',
     city: 'Telheiras, Lisboa',
     region: 'Lisboa',
     summary: 'Atendimento pediátrico e de infectologia pediátrica em Lisboa.',
+    addressLines: [
+      'Rua Manuel Rodrigues da Silva 4, Telheiras',
+      '1600-503 Lisboa, Portugal',
+    ],
+    phones: ['+351 919 745 950', '+351 911 526 980', '+351 21 478 9290'],
+    website: 'https://docta.pt/',
+    websiteDisplay: 'docta.pt',
     mapsUrl: 'https://maps.google.com/?q=Clinica+Docta+Telheiras+Lisboa',
     whatsappContext: 'na Clínica Docta (Telheiras, Lisboa)',
   },
   {
     id: '4kids',
     name: 'Clínica 4Kids',
+    companyName: '4Kids Clínica Pediátrica',
     city: 'Cascais',
     region: 'Cascais',
     summary: 'Consultas presenciais dedicadas à saúde infantil na linha de Cascais.',
+    addressLines: [
+      'Av. de Sintra 1135, 1º andar',
+      '2750-496 Cascais, Lisboa, Portugal',
+    ],
+    phones: ['+351 910 516 358', '+351 911 526 980'],
+    website: 'https://www.4kidsclinicapediatrica.com/',
+    websiteDisplay: '4kidsclinicapediatrica.com',
     mapsUrl: 'https://maps.google.com/?q=Clinica+Pediatrica+4Kids+Cascais',
     whatsappContext: 'na Clínica 4Kids (Cascais)',
   },
@@ -197,6 +219,59 @@ export function buildWhatsAppUrl(
   childNote?: string
 ): string {
   const message = buildWhatsAppMessage(clinicId, reasonId, childNote);
+  return `https://wa.me/${DOCTOR_PROFILE.whatsappNumber}?text=${encodeURIComponent(message)}`;
+}
+
+export type ShiftPreference = 'indiferente' | 'manha' | 'tarde';
+
+export interface BookingFormData {
+  clinicId: ClinicId;
+  guardianName: string;
+  guardianPhone: string;
+  patientName: string;
+  patientAge: string;
+  reasonId: ReasonId;
+  shift: ShiftPreference;
+  notes: string;
+}
+
+export const SHIFT_PREFERENCES: {id: ShiftPreference; label: string}[] = [
+  {id: 'indiferente', label: 'Indiferente'},
+  {id: 'manha', label: 'Manhã'},
+  {id: 'tarde', label: 'Tarde'},
+];
+
+export function buildDetailedWhatsAppMessage(data: BookingFormData): string {
+  const clinic = CLINIC_LOCATIONS.find((c) => c.id === data.clinicId);
+  const reason = APPOINTMENT_REASONS.find((r) => r.id === data.reasonId);
+  const shiftLabel = SHIFT_PREFERENCES.find((s) => s.id === data.shift)?.label ?? 'Indiferente';
+
+  const clinicClause = clinic ? ` ${clinic.whatsappContext}` : '';
+  const lines = [
+    `Olá, Dra. Lêda Lúcia. Gostaria de solicitar agendamento de consulta${clinicClause}.`,
+    '',
+    '*Dados do Responsável:*',
+    `• Nome: ${data.guardianName.trim()}`,
+    `• Contacto: ${data.guardianPhone.trim()}`,
+    '',
+    '*Dados do Paciente:*',
+    `• Criança: ${data.patientName.trim()}`,
+    `• Idade: ${data.patientAge.trim()}`,
+    '',
+    '*Detalhes da Consulta:*',
+    `• Motivo: ${reason ? reason.label : 'Consulta Pediátrica'}`,
+    `• Preferência de turno: ${shiftLabel}`,
+  ];
+
+  if (data.notes.trim()) {
+    lines.push(`• Observações: ${data.notes.trim()}`);
+  }
+
+  return lines.join('\n');
+}
+
+export function buildDetailedWhatsAppUrl(data: BookingFormData): string {
+  const message = buildDetailedWhatsAppMessage(data);
   return `https://wa.me/${DOCTOR_PROFILE.whatsappNumber}?text=${encodeURIComponent(message)}`;
 }
 
