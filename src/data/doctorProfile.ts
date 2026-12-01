@@ -52,7 +52,7 @@ export const DOCTOR_PROFILE = {
   phoneHref: 'tel:+351911526980',
   whatsappNumber: '351911526980',
   email: 'ledaluciamf@gmail.com',
-  portraitPath: '/assets/doctor-portrait.png',
+  portraitPath: '/assets/doctor-portrait-v3.png',
 } as const;
 
 export const CLINIC_LOCATIONS: ClinicLocation[] = [
