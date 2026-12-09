@@ -1,15 +1,23 @@
-export type ClinicId = 'any' | 'docta' | '4kids';
+export type ClinicId = 'docta' | '4kids';
 export type ReasonId = 'rotina' | 'infeccao' | 'vacinacao' | 'retorno';
 
+export interface ClinicPhone {
+  display: string;
+  href: string;
+  tag?: string;
+}
+
 export interface ClinicLocation {
-  id: 'docta' | '4kids';
+  id: ClinicId;
   name: string;
   companyName: string;
   city: string;
   region: string;
   summary: string;
+  bookingNote: string;
+  supportsWhatsAppBooking: boolean;
   addressLines: string[];
-  phones: string[];
+  phones: ClinicPhone[];
   website: string;
   websiteDisplay: string;
   mapsUrl: string;
@@ -48,11 +56,11 @@ export const DOCTOR_PROFILE = {
   specialty: 'Pediatra & Infectologista Pediátrica',
   specialtyKicker: 'Pediatra · Infectologista Pediátrica',
   bio: 'Cuidado pediátrico e especializado em infecções infantis com rigor científico e acolhimento.',
-  phoneDisplay: '+351 911 526 980',
-  phoneHref: 'tel:+351911526980',
-  whatsappNumber: '351911526980',
+  phoneDisplay: '+351 919 745 950',
+  phoneHref: 'tel:+351919745950',
+  whatsappNumber: '351919745950',
   email: 'ledaluciamf@gmail.com',
-  portraitPath: '/assets/doctor-portrait-v3.png',
+  portraitPath: '/assets/doctor-portrait-v4.png',
 } as const;
 
 export const CLINIC_LOCATIONS: ClinicLocation[] = [
@@ -63,11 +71,16 @@ export const CLINIC_LOCATIONS: ClinicLocation[] = [
     city: 'Telheiras, Lisboa',
     region: 'Lisboa',
     summary: 'Atendimento pediátrico e de infectologia pediátrica em Lisboa.',
+    bookingNote: 'Agendamento disponível pelo WhatsApp.',
+    supportsWhatsAppBooking: true,
     addressLines: [
       'Rua Manuel Rodrigues da Silva 4, Telheiras',
       '1600-503 Lisboa, Portugal',
     ],
-    phones: ['+351 919 745 950', '+351 911 526 980', '+351 21 478 9290'],
+    phones: [
+      {display: '+351 919 745 950', href: 'tel:+351919745950', tag: 'WhatsApp · Agendamentos'},
+      {display: '+351 21 478 9290', href: 'tel:+351214789290'},
+    ],
     website: 'https://docta.pt/',
     websiteDisplay: 'docta.pt',
     mapsUrl: 'https://maps.google.com/?q=Clinica+Docta+Telheiras+Lisboa',
@@ -80,17 +93,25 @@ export const CLINIC_LOCATIONS: ClinicLocation[] = [
     city: 'Cascais',
     region: 'Cascais',
     summary: 'Consultas presenciais dedicadas à saúde infantil na linha de Cascais.',
+    bookingNote: 'Para agendar ou contactar, é necessário ligar para a clínica.',
+    supportsWhatsAppBooking: false,
     addressLines: [
       'Av. de Sintra 1135, 1º andar',
       '2750-496 Cascais, Lisboa, Portugal',
     ],
-    phones: ['+351 910 516 358', '+351 911 526 980'],
+    phones: [
+      {display: '+351 910 516 358', href: 'tel:+351910516358'},
+      {display: '21 133 68 57', href: 'tel:+351211336857'},
+    ],
     website: 'https://www.4kidsclinicapediatrica.com/',
     websiteDisplay: '4kidsclinicapediatrica.com',
     mapsUrl: 'https://maps.google.com/?q=Clinica+Pediatrica+4Kids+Cascais',
     whatsappContext: 'na Clínica 4Kids (Cascais)',
   },
 ];
+
+export const DOCTA_CLINIC = CLINIC_LOCATIONS[0];
+export const FOURKIDS_CLINIC = CLINIC_LOCATIONS[1];
 
 export const APPOINTMENT_REASONS: AppointmentReason[] = [
   {
@@ -174,7 +195,7 @@ export const FAQ_ITEMS: FaqItem[] = [
     id: 'agendamento',
     question: 'Como posso agendar uma consulta rapidamente?',
     answer:
-      'Pode selecionar a clínica e o motivo da consulta no assistente acima e tocar em "Agendar Consulta pelo WhatsApp", ou contactar diretamente através do telemóvel +351 911 526 980 e do e-mail ledaluciamf@gmail.com.',
+      'Os agendamentos por WhatsApp destinam-se exclusivamente à Clínica Docta (Telheiras, Lisboa), através do número +351 919 745 950. Para marcar consulta na Clínica 4Kids (Cascais), é necessário ligar para +351 910 516 358 ou 21 133 68 57.',
   },
   {
     id: 'especialidade',
@@ -186,7 +207,7 @@ export const FAQ_ITEMS: FaqItem[] = [
     id: 'clinicas',
     question: 'Em que locais realiza atendimento presencial?',
     answer:
-      'A Dra. Lêda Lúcia atende presencialmente na Clínica Docta (Telheiras, Lisboa) e na Clínica 4Kids (Cascais). Pode consultar a localização exata nos cartões das clínicas com ligação direta ao Google Maps.',
+      'A Dra. Lêda Lúcia atende presencialmente na Clínica Docta (Telheiras, Lisboa — marcação por WhatsApp ou telefone +351 919 745 950) e na Clínica 4Kids (Cascais — contacto exclusivo por telefone: +351 910 516 358 / 21 133 68 57).',
   },
   {
     id: 'contacto-direto',
@@ -196,36 +217,25 @@ export const FAQ_ITEMS: FaqItem[] = [
   },
 ];
 
-export function buildWhatsAppMessage(
-  clinicId: ClinicId,
-  reasonId: ReasonId,
-  childNote?: string
-): string {
-  const clinic = CLINIC_LOCATIONS.find((c) => c.id === clinicId);
+export function buildWhatsAppMessage(reasonId: ReasonId, childNote?: string): string {
   const reason = APPOINTMENT_REASONS.find((r) => r.id === reasonId);
 
-  const base = 'Olá, gostaria de agendar uma consulta com a Dra. Lêda Lúcia';
-  const clinicPart = clinic ? ` ${clinic.whatsappContext}` : '';
+  const base = `Olá, gostaria de agendar uma consulta com a Dra. Lêda Lúcia ${DOCTA_CLINIC.whatsappContext}`;
   const reasonPart = reason ? ` ${reason.whatsappPhrase}` : '';
   const cleanedNote = childNote?.trim();
   const notePart = cleanedNote ? ` (Criança / Idade: ${cleanedNote})` : '';
 
-  return `${base}${clinicPart}${reasonPart}${notePart}.`;
+  return `${base}${reasonPart}${notePart}.`;
 }
 
-export function buildWhatsAppUrl(
-  clinicId: ClinicId,
-  reasonId: ReasonId = 'rotina',
-  childNote?: string
-): string {
-  const message = buildWhatsAppMessage(clinicId, reasonId, childNote);
+export function buildWhatsAppUrl(reasonId: ReasonId = 'rotina', childNote?: string): string {
+  const message = buildWhatsAppMessage(reasonId, childNote);
   return `https://wa.me/${DOCTOR_PROFILE.whatsappNumber}?text=${encodeURIComponent(message)}`;
 }
 
 export type ShiftPreference = 'indiferente' | 'manha' | 'tarde';
 
 export interface BookingFormData {
-  clinicId: ClinicId;
   guardianName: string;
   guardianPhone: string;
   patientName: string;
@@ -242,13 +252,11 @@ export const SHIFT_PREFERENCES: {id: ShiftPreference; label: string}[] = [
 ];
 
 export function buildDetailedWhatsAppMessage(data: BookingFormData): string {
-  const clinic = CLINIC_LOCATIONS.find((c) => c.id === data.clinicId);
   const reason = APPOINTMENT_REASONS.find((r) => r.id === data.reasonId);
   const shiftLabel = SHIFT_PREFERENCES.find((s) => s.id === data.shift)?.label ?? 'Indiferente';
 
-  const clinicClause = clinic ? ` ${clinic.whatsappContext}` : '';
   const lines = [
-    `Olá, Dra. Lêda Lúcia. Gostaria de solicitar agendamento de consulta${clinicClause}.`,
+    `Olá, Dra. Lêda Lúcia. Gostaria de solicitar agendamento de consulta ${DOCTA_CLINIC.whatsappContext}.`,
     '',
     '*Dados do Responsável:*',
     `• Nome: ${data.guardianName.trim()}`,
@@ -259,6 +267,7 @@ export function buildDetailedWhatsAppMessage(data: BookingFormData): string {
     `• Idade: ${data.patientAge.trim()}`,
     '',
     '*Detalhes da Consulta:*',
+    `• Clínica: ${DOCTA_CLINIC.name} (${DOCTA_CLINIC.city})`,
     `• Motivo: ${reason ? reason.label : 'Consulta Pediátrica'}`,
     `• Preferência de turno: ${shiftLabel}`,
   ];
@@ -280,13 +289,15 @@ export function generateVCardContent(): string {
     'BEGIN:VCARD',
     'VERSION:3.0',
     'N:Lúcia;Dra. Lêda;;;',
-    'FN:Dra. Lêda Lúcia',
+    'FN:Dra. Lêda Lúcia Moraes Ferreira',
     'TITLE:Pediatra & Infectologista Pediátrica',
     `TEL;TYPE=CELL,VOICE:${DOCTOR_PROFILE.phoneDisplay.replace(/\s+/g, '')}`,
+    'TEL;TYPE=WORK,VOICE:+351910516358',
+    'TEL;TYPE=WORK,VOICE:+351211336857',
     `EMAIL;TYPE=INTERNET:${DOCTOR_PROFILE.email}`,
-    'ADR;TYPE=WORK:;;Clínica Docta - Telheiras;Lisboa;;;Portugal',
-    'ADR;TYPE=WORK:;;Clínica 4Kids;Cascais;;;Portugal',
-    'NOTE:Cuidado pediátrico e especializado em infecções infantis — Lisboa e Cascais.',
+    'ADR;TYPE=WORK:;;Rua Manuel Rodrigues da Silva 4, Telheiras - Clínica Docta;Lisboa;;1600-503;Portugal',
+    'ADR;TYPE=WORK:;;Av. de Sintra 1135, 1º andar - Clínica 4Kids;Cascais;;2750-496;Portugal',
+    'NOTE:Agendamentos WhatsApp exclusivos para Clínica Docta (+351 919 745 950). Clínica 4Kids Cascais: ligar para +351 910 516 358 ou 21 133 68 57.',
     'END:VCARD',
   ].join('\r\n');
 }

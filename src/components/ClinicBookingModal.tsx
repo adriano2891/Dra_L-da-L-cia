@@ -1,23 +1,22 @@
 import {FormEvent, useEffect, useState} from 'react';
-import {CheckCircle2, MapPin, MessageCircle, X} from 'lucide-react';
+import {CheckCircle2, MapPin, MessageCircle, Phone, X} from 'lucide-react';
 import {
   APPOINTMENT_REASONS,
   BookingFormData,
   buildDetailedWhatsAppUrl,
-  CLINIC_LOCATIONS,
-  ClinicId,
+  DOCTA_CLINIC,
   DOCTOR_PROFILE,
+  FOURKIDS_CLINIC,
   ReasonId,
   SHIFT_PREFERENCES,
   ShiftPreference,
 } from '../data/doctorProfile';
 
 interface ClinicBookingModalProps {
-  clinicId: ClinicId | null;
+  isOpen: boolean;
   initialReason: ReasonId;
   initialChildNote?: string;
   onClose: () => void;
-  onClinicChange: (clinicId: ClinicId) => void;
 }
 
 interface FormErrors {
@@ -28,11 +27,10 @@ interface FormErrors {
 }
 
 export function ClinicBookingModal({
-  clinicId,
+  isOpen,
   initialReason,
   initialChildNote,
   onClose,
-  onClinicChange,
 }: ClinicBookingModalProps) {
   const [guardianName, setGuardianName] = useState('');
   const [guardianPhone, setGuardianPhone] = useState('');
@@ -45,7 +43,7 @@ export function ClinicBookingModal({
   const [submittedUrl, setSubmittedUrl] = useState<string | null>(null);
 
   useEffect(() => {
-    if (clinicId) {
+    if (isOpen) {
       setReasonId(initialReason);
       if (initialChildNote?.trim()) {
         const parts = initialChildNote.split(',').map((p) => p.trim());
@@ -59,10 +57,10 @@ export function ClinicBookingModal({
       setErrors({});
       setSubmittedUrl(null);
     }
-  }, [clinicId, initialReason, initialChildNote]);
+  }, [isOpen, initialReason, initialChildNote]);
 
   useEffect(() => {
-    if (!clinicId) return;
+    if (!isOpen) return;
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         onClose();
@@ -70,11 +68,9 @@ export function ClinicBookingModal({
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [clinicId, onClose]);
+  }, [isOpen, onClose]);
 
-  if (!clinicId) return null;
-
-  const activeClinic = CLINIC_LOCATIONS.find((c) => c.id === clinicId);
+  if (!isOpen) return null;
 
   const validateForm = (): boolean => {
     const nextErrors: FormErrors = {};
@@ -105,7 +101,6 @@ export function ClinicBookingModal({
     if (!validateForm()) return;
 
     const payload: BookingFormData = {
-      clinicId,
       guardianName,
       guardianPhone,
       patientName,
@@ -148,17 +143,17 @@ export function ClinicBookingModal({
         <div className="sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-[#EFE3E5] bg-white/95 px-5 py-4 backdrop-blur-sm sm:px-6">
           <div>
             <p className="text-[11px] font-semibold tracking-[0.06em] text-[#B86B77]">
-              Pré-agendamento · {DOCTOR_PROFILE.name}
+              Pré-agendamento WhatsApp · {DOCTOR_PROFILE.name}
             </p>
             <h2
               id="booking-modal-title"
               className="mt-0.5 font-serif text-xl font-semibold text-[#1E293B]"
             >
-              {activeClinic ? `Agendar na ${activeClinic.name}` : 'Agendar Consulta'}
+              Agendar na {DOCTA_CLINIC.name}
             </h2>
             <p className="mt-0.5 flex items-center gap-1.5 text-xs text-[#5A6577]">
               <MapPin className="h-3.5 w-3.5 text-[#B86B77] shrink-0" aria-hidden="true" />
-              <span>{activeClinic ? activeClinic.city : 'Lisboa · Cascais'}</span>
+              <span>{DOCTA_CLINIC.city}</span>
             </p>
           </div>
 
@@ -177,44 +172,36 @@ export function ClinicBookingModal({
           noValidate
           className="space-y-5 px-5 py-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:px-6"
         >
-          {/* Clinic Switcher */}
-          <div>
-            <span className="mb-1.5 block text-xs font-semibold text-[#1E293B]">
-              Local de atendimento
-            </span>
-            <div
-              role="group"
-              aria-label="Alterar clínica"
-              className="grid grid-cols-1 gap-1 rounded-xl border border-[#EFE3E5] bg-[#FDF9F8] p-1 min-[360px]:grid-cols-3"
-            >
-              <button
-                type="button"
-                onClick={() => onClinicChange('any')}
-                className={`min-h-[44px] rounded-lg px-2 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap truncate focus-visible:outline-2 focus-visible:outline-[#B86B77] ${
-                  clinicId === 'any'
-                    ? 'border border-[#EFE3E5] bg-white text-[#B86B77] shadow-xs'
-                    : 'text-[#5A6577] hover:text-[#1E293B]'
-                }`}
-              >
-                Qualquer
-              </button>
-              {CLINIC_LOCATIONS.map((loc) => {
-                const selected = loc.id === clinicId;
-                return (
-                  <button
-                    key={loc.id}
-                    type="button"
-                    onClick={() => onClinicChange(loc.id)}
-                    className={`min-h-[44px] rounded-lg px-2 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap truncate focus-visible:outline-2 focus-visible:outline-[#B86B77] ${
-                      selected
-                        ? 'border border-[#EFE3E5] bg-white text-[#B86B77] shadow-xs'
-                        : 'text-[#5A6577] hover:text-[#1E293B]'
-                    }`}
+          {/* Fixed Docta Clinic Info & 4Kids Phone Notice */}
+          <div className="rounded-2xl border border-[#EFE3E5] bg-[#FDF9F8] p-3.5 text-xs">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <p className="font-semibold text-[#1E293B]">
+                  Agendamento exclusivo para a {DOCTA_CLINIC.name}
+                </p>
+                <p className="mt-0.5 text-[#5A6577]">{DOCTA_CLINIC.addressLines[0]}</p>
+              </div>
+              <span className="shrink-0 font-semibold text-[#229A5E] tabular-nums">
+                {DOCTOR_PROFILE.phoneDisplay}
+              </span>
+            </div>
+            <div className="mt-2.5 flex flex-wrap items-center gap-x-2 gap-y-1 border-t border-[#EFE3E5] pt-2.5 text-[11px] text-[#5A6577]">
+              <Phone className="h-3.5 w-3.5 text-[#B86B77] shrink-0" aria-hidden="true" />
+              <span>
+                Para a <strong className="text-[#1E293B]">{FOURKIDS_CLINIC.name}</strong> (Cascais),
+                ligue:{' '}
+              </span>
+              {FOURKIDS_CLINIC.phones.map((phone, index) => (
+                <span key={phone.display} className="inline-flex items-center gap-1">
+                  <a
+                    href={phone.href}
+                    className="font-semibold text-[#B86B77] tabular-nums underline underline-offset-2"
                   >
-                    {loc.region} · {loc.id === 'docta' ? 'Docta' : '4Kids'}
-                  </button>
-                );
-              })}
+                    {phone.display}
+                  </a>
+                  {index === 0 && <span aria-hidden="true">/</span>}
+                </span>
+              ))}
             </div>
           </div>
 
@@ -457,8 +444,8 @@ export function ClinicBookingModal({
               Agendar agora
             </button>
             <p className="mt-2 text-center text-[11px] text-[#5A6577]">
-              Será redirecionado para o WhatsApp oficial ({DOCTOR_PROFILE.phoneDisplay}) com os
-              dados preenchidos.
+              Será redirecionado para o WhatsApp da {DOCTA_CLINIC.name} ({DOCTOR_PROFILE.phoneDisplay})
+              com os dados preenchidos.
             </p>
           </div>
         </form>

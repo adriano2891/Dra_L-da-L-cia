@@ -21,7 +21,7 @@ export function QrCodeModal({isOpen, onClose}: QrCodeModalProps) {
       ? typeof window !== 'undefined'
         ? window.location.href
         : ''
-      : buildWhatsAppUrl('any', 'rotina');
+      : buildWhatsAppUrl('rotina');
 
   useEffect(() => {
     if (!isOpen || !targetUrl) return;
@@ -218,7 +218,7 @@ export function QrCodeModal({isOpen, onClose}: QrCodeModalProps) {
           <p className="mt-1 text-[11px] text-[#5A6577]">
             {qrTarget === 'card'
               ? 'Aponte a câmara para abrir o cartão e agendar consulta'
-              : 'Aponte a câmara para iniciar conversa no WhatsApp'}
+              : 'Aponte a câmara para agendar na Clínica Docta via WhatsApp'}
           </p>
         </div>
 

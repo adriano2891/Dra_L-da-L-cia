@@ -20,14 +20,13 @@ import {
   buildWhatsAppMessage,
   CARE_AREAS,
   CLINIC_LOCATIONS,
-  ClinicId,
+  DOCTA_CLINIC,
   DOCTOR_PROFILE,
   generateVCardContent,
   ReasonId,
 } from './data/doctorProfile';
 
 export default function App() {
-  const [selectedClinic, setSelectedClinic] = useState<ClinicId>('any');
   const [selectedReason, setSelectedReason] = useState<ReasonId>('rotina');
   const [childNote, setChildNote] = useState('');
   const [portraitError, setPortraitError] = useState(false);
@@ -35,7 +34,7 @@ export default function App() {
   const [shareFeedback, setShareFeedback] = useState<'idle' | 'copied' | 'shared'>('idle');
   const [vcardSaved, setVcardSaved] = useState(false);
   const [isQrOpen, setIsQrOpen] = useState(false);
-  const [bookingClinic, setBookingClinic] = useState<ClinicId | null>(null);
+  const [isBookingOpen, setIsBookingOpen] = useState(false);
   const [activeSection, setActiveSection] = useState<
     'clinicas' | 'atendimento' | 'formacao' | 'duvidas'
   >('clinicas');
@@ -84,7 +83,7 @@ export default function App() {
     }
   };
 
-  const whatsappPreview = buildWhatsAppMessage(selectedClinic, selectedReason, childNote);
+  const whatsappPreview = buildWhatsAppMessage(selectedReason, childNote);
 
   const handleCopyPhone = async () => {
     try {
@@ -188,7 +187,7 @@ export default function App() {
 
           <button
             type="button"
-            onClick={() => setBookingClinic(selectedClinic)}
+            onClick={() => setIsBookingOpen(true)}
             className="inline-flex min-h-[44px] cursor-pointer items-center justify-center rounded-xl bg-[#229A5E] px-3.5 py-2 text-xs font-semibold text-white transition-colors duration-150 hover:bg-[#1C824F] whitespace-nowrap shrink-0 sm:min-h-[40px] sm:px-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#229A5E]"
           >
             Agendar Consulta
@@ -245,7 +244,7 @@ export default function App() {
                     alt="Dra. Lêda Lúcia, Pediatra e Infectologista Pediátrica"
                     referrerPolicy="no-referrer"
                     onError={() => setPortraitError(true)}
-                    className="block h-full w-full rounded-full object-cover object-top"
+                    className="block h-full w-full rounded-full object-cover object-[50%_15%]"
                   />
                 ) : (
                   <div
@@ -273,54 +272,23 @@ export default function App() {
 
             {/* Quick WhatsApp Qualification Assistant */}
             <div className="mb-4 space-y-3 rounded-2xl border border-[#EFE3E5] bg-[#FDF9F8] p-4 text-left">
-              <div>
-                <span className="mb-1.5 block text-xs font-semibold text-[#1E293B]">
-                  1. Escolha a clínica
-                </span>
-                <div
-                  role="group"
-                  aria-label="Selecionar clínica para agendamento"
-                  className="grid grid-cols-1 gap-1 rounded-xl border border-[#EFE3E5] bg-white p-1 min-[360px]:grid-cols-3"
-                >
-                  <button
-                    type="button"
-                    onClick={() => setSelectedClinic('any')}
-                    className={`min-h-[44px] rounded-lg px-2 py-1.5 text-xs font-semibold transition-colors duration-150 whitespace-nowrap truncate sm:min-h-[40px] focus-visible:outline-2 focus-visible:outline-[#B86B77] ${
-                      selectedClinic === 'any'
-                        ? 'bg-[#F7EAEB] text-[#B86B77]'
-                        : 'text-[#5A6577] hover:text-[#1E293B]'
-                    }`}
-                  >
-                    Qualquer
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setSelectedClinic('docta')}
-                    className={`min-h-[44px] rounded-lg px-2 py-1.5 text-xs font-semibold transition-colors duration-150 whitespace-nowrap truncate sm:min-h-[40px] focus-visible:outline-2 focus-visible:outline-[#B86B77] ${
-                      selectedClinic === 'docta'
-                        ? 'bg-[#F7EAEB] text-[#B86B77]'
-                        : 'text-[#5A6577] hover:text-[#1E293B]'
-                    }`}
-                  >
-                    Lisboa · Docta
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setSelectedClinic('4kids')}
-                    className={`min-h-[44px] rounded-lg px-2 py-1.5 text-xs font-semibold transition-colors duration-150 whitespace-nowrap truncate sm:min-h-[40px] focus-visible:outline-2 focus-visible:outline-[#B86B77] ${
-                      selectedClinic === '4kids'
-                        ? 'bg-[#F7EAEB] text-[#B86B77]'
-                        : 'text-[#5A6577] hover:text-[#1E293B]'
-                    }`}
-                  >
-                    Cascais · 4Kids
-                  </button>
+              <div className="rounded-xl border border-[#EFE3E5] bg-white px-3 py-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-semibold text-[#1E293B]">
+                    {DOCTA_CLINIC.name} · {DOCTA_CLINIC.region}
+                  </span>
+                  <span className="text-[11px] font-semibold text-[#229A5E] whitespace-nowrap">
+                    WhatsApp
+                  </span>
                 </div>
+                <p className="mt-0.5 text-[11px] text-[#5A6577]">
+                  Agendamentos online exclusivos para a {DOCTA_CLINIC.name}.
+                </p>
               </div>
 
               <div>
                 <span className="mb-1.5 block text-xs font-semibold text-[#1E293B]">
-                  2. Motivo da consulta
+                  1. Motivo da consulta
                 </span>
                 <div
                   role="group"
@@ -352,7 +320,7 @@ export default function App() {
                   htmlFor="child-note-input"
                   className="mb-1 block text-xs font-semibold text-[#1E293B]"
                 >
-                  3. Nome ou idade da criança (opcional)
+                  2. Nome ou idade da criança (opcional)
                 </label>
                 <input
                   id="child-note-input"
@@ -374,15 +342,15 @@ export default function App() {
             {/* Primary WhatsApp CTA */}
             <button
               type="button"
-              onClick={() => setBookingClinic(selectedClinic)}
+              onClick={() => setIsBookingOpen(true)}
               className="mb-3.5 flex min-h-[58px] w-full cursor-pointer flex-col items-center justify-center rounded-2xl bg-[#229A5E] px-4 py-3.5 text-white shadow-[0_8px_20px_rgba(34,154,94,0.24)] transition-all duration-150 hover:bg-[#1C824F] active:scale-[0.99] sm:px-5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#229A5E]"
             >
               <span className="flex flex-wrap items-center justify-center gap-2 text-[13.5px] font-bold leading-snug sm:text-[15px]">
                 <MessageCircle className="h-[18px] w-[18px] shrink-0" aria-hidden="true" />
-                <span>Agendar Consulta pelo WhatsApp</span>
+                <span>Agendar na Clínica Docta</span>
               </span>
               <span className="mt-0.5 text-xs font-normal text-white/90 tabular-nums">
-                {DOCTOR_PROFILE.phoneDisplay} · Tlm e WhatsApp
+                {DOCTOR_PROFILE.phoneDisplay} · WhatsApp
               </span>
             </button>
 
@@ -465,59 +433,80 @@ export default function App() {
               </div>
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                {CLINIC_LOCATIONS.map((clinic) => {
-                  const isSelected = selectedClinic === clinic.id;
-                  return (
-                    <div
-                      key={clinic.id}
-                      className={`flex flex-col justify-between rounded-2xl border p-5 transition-colors duration-150 ${
-                        isSelected
-                          ? 'border-[#B86B77] bg-white shadow-[0_8px_24px_rgba(184,107,119,0.10)]'
-                          : 'border-[#EFE3E5] bg-white hover:border-[#D9B8BE]'
-                      }`}
-                    >
-                      <div>
-                        <div className="mb-1 flex items-center justify-between gap-2">
-                          <h3 className="font-serif text-lg font-semibold text-[#B86B77]">
-                            {clinic.name}
-                          </h3>
-                          <MapPin className="h-4 w-4 text-[#B86B77] shrink-0" aria-hidden="true" />
-                        </div>
-                        <p className="text-sm font-medium text-[#1E293B]">{clinic.city}</p>
-                        <p className="mt-1.5 text-xs leading-relaxed text-[#5A6577]">
-                          {clinic.summary}
-                        </p>
+                {CLINIC_LOCATIONS.map((clinic) => (
+                  <div
+                    key={clinic.id}
+                    className={`flex flex-col justify-between rounded-2xl border p-5 transition-colors duration-150 ${
+                      clinic.supportsWhatsAppBooking
+                        ? 'border-[#D9B8BE] bg-white shadow-[0_8px_24px_rgba(184,107,119,0.08)]'
+                        : 'border-[#EFE3E5] bg-white hover:border-[#D9B8BE]'
+                    }`}
+                  >
+                    <div>
+                      <div className="mb-1 flex items-center justify-between gap-2">
+                        <h3 className="font-serif text-lg font-semibold text-[#B86B77]">
+                          {clinic.name}
+                        </h3>
+                        <MapPin className="h-4 w-4 text-[#B86B77] shrink-0" aria-hidden="true" />
                       </div>
+                      <p className="text-sm font-medium text-[#1E293B]">{clinic.city}</p>
+                      <p className="mt-1.5 text-xs leading-relaxed text-[#5A6577]">
+                        {clinic.summary}
+                      </p>
 
-                      <div className="mt-4 flex items-center justify-between gap-3 border-t border-[#EFE3E5] pt-3">
-                        <a
-                          href={clinic.mapsUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex min-h-[40px] items-center gap-1.5 text-xs font-semibold text-[#1E293B] transition-colors duration-150 hover:text-[#B86B77] whitespace-nowrap focus-visible:outline-2 focus-visible:outline-[#B86B77]"
-                        >
-                          <span>Abrir no mapa</span>
-                          <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                        </a>
+                      <div className="mt-3 rounded-xl border border-[#EFE3E5] bg-[#FDF9F8] p-3 text-xs">
+                        <p className="font-medium text-[#1E293B]">{clinic.bookingNote}</p>
+                        <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1">
+                          {clinic.phones.map((phone, idx) => (
+                            <span key={phone.display} className="inline-flex items-center gap-1.5">
+                              <a
+                                href={phone.href}
+                                className="inline-flex min-h-[32px] items-center font-semibold text-[#B86B77] tabular-nums hover:underline"
+                              >
+                                {phone.display}
+                              </a>
+                              {idx < clinic.phones.length - 1 && (
+                                <span aria-hidden="true" className="text-[#8A94A6]">
+                                  /
+                                </span>
+                              )}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
 
+                    <div className="mt-4 flex items-center justify-between gap-3 border-t border-[#EFE3E5] pt-3">
+                      <a
+                        href={clinic.mapsUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex min-h-[44px] items-center gap-1.5 text-xs font-semibold text-[#1E293B] transition-colors duration-150 hover:text-[#B86B77] whitespace-nowrap focus-visible:outline-2 focus-visible:outline-[#B86B77]"
+                      >
+                        <span>Abrir no mapa</span>
+                        <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                      </a>
+
+                      {clinic.supportsWhatsAppBooking ? (
                         <button
                           type="button"
-                          onClick={() => {
-                            setSelectedClinic(clinic.id);
-                            setBookingClinic(clinic.id);
-                          }}
-                          className={`min-h-[40px] rounded-xl px-3.5 py-2 text-xs font-semibold transition-colors duration-150 whitespace-nowrap focus-visible:outline-2 focus-visible:outline-[#B86B77] ${
-                            isSelected
-                              ? 'bg-[#B86B77] text-white hover:bg-[#A15965]'
-                              : 'bg-[#FDF9F8] text-[#1E293B] border border-[#EFE3E5] hover:bg-[#F7EAEB] hover:border-[#D9B8BE] hover:text-[#B86B77]'
-                          }`}
+                          onClick={() => setIsBookingOpen(true)}
+                          className="min-h-[44px] cursor-pointer rounded-xl bg-[#B86B77] px-3.5 py-2 text-xs font-semibold text-white transition-colors duration-150 hover:bg-[#A15965] whitespace-nowrap focus-visible:outline-2 focus-visible:outline-[#B86B77]"
                         >
                           Agendar aqui
                         </button>
-                      </div>
+                      ) : (
+                        <a
+                          href={clinic.phones[0].href}
+                          className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[#EFE3E5] bg-[#FDF9F8] px-3.5 py-2 text-xs font-semibold text-[#1E293B] transition-colors duration-150 hover:border-[#B86B77] hover:bg-[#F7EAEB] hover:text-[#B86B77] whitespace-nowrap focus-visible:outline-2 focus-visible:outline-[#B86B77]"
+                        >
+                          <Phone className="h-3.5 w-3.5 text-[#B86B77] shrink-0" aria-hidden="true" />
+                          <span>Ligar para agendar</span>
+                        </a>
+                      )}
                     </div>
-                  );
-                })}
+                  </div>
+                ))}
               </div>
             </section>
 
@@ -543,8 +532,8 @@ export default function App() {
                 </div>
                 <button
                   type="button"
-                  onClick={() => setBookingClinic(selectedClinic)}
-                  className="inline-flex min-h-[40px] items-center gap-1.5 self-start rounded-xl border border-[#EFE3E5] bg-[#FDF9F8] px-3.5 py-2 text-xs font-semibold text-[#1E293B] transition-colors hover:border-[#229A5E] hover:text-[#229A5E] whitespace-nowrap sm:self-auto focus-visible:outline-2 focus-visible:outline-[#229A5E]"
+                  onClick={() => setIsBookingOpen(true)}
+                  className="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 self-start rounded-xl border border-[#EFE3E5] bg-[#FDF9F8] px-3.5 py-2 text-xs font-semibold text-[#1E293B] transition-colors hover:border-[#229A5E] hover:text-[#229A5E] whitespace-nowrap sm:min-h-[40px] sm:self-auto focus-visible:outline-2 focus-visible:outline-[#229A5E]"
                 >
                   <MessageCircle className="h-3.5 w-3.5 text-[#229A5E] shrink-0" aria-hidden="true" />
                   Marcar consulta
@@ -667,7 +656,7 @@ export default function App() {
               <div className="space-y-1 border-t border-[#EFE3E5] pt-4">
                 <div>
                   <span className="block text-[11px] font-semibold text-[#1E293B]">
-                    Contacto direto
+                    Agendamentos Clínica Docta (WhatsApp)
                   </span>
                   <a
                     href={DOCTOR_PROFILE.phoneHref}
@@ -722,21 +711,26 @@ export default function App() {
                     </span>
                     <ul className="mt-1 space-y-0.5">
                       {clinic.phones.map((phone) => (
-                        <li key={phone}>
+                        <li key={phone.display}>
                           <a
-                            href={`tel:${phone.replace(/\s+/g, '')}`}
+                            href={phone.href}
                             className="inline-flex min-h-[44px] items-center gap-1.5 text-xs font-medium text-[#1E293B] tabular-nums transition-colors hover:text-[#B86B77] sm:min-h-[30px]"
                           >
-                            <span>{phone}</span>
-                            {phone === DOCTOR_PROFILE.phoneDisplay && (
+                            <span>{phone.display}</span>
+                            {phone.tag && (
                               <span className="text-[11px] font-normal text-[#5A6577]">
-                                · Direto
+                                · {phone.tag}
                               </span>
                             )}
                           </a>
                         </li>
                       ))}
                     </ul>
+                    {!clinic.supportsWhatsAppBooking && (
+                      <p className="mt-1 text-[11px] text-[#5A6577]">
+                        {clinic.bookingNote}
+                      </p>
+                    )}
                   </div>
                 </div>
 
@@ -784,7 +778,7 @@ export default function App() {
       </footer>
 
       {/* Mobile Sticky Conversion Bar (< 15% viewport height) */}
-      {!isQrOpen && !bookingClinic && (
+      {!isQrOpen && !isBookingOpen && (
         <div
           aria-label="Ações rápidas de agendamento"
           className="fixed inset-x-0 bottom-0 z-40 border-t border-[#EFE3E5] bg-white/95 px-3 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] backdrop-blur-md md:hidden print:hidden"
@@ -792,11 +786,11 @@ export default function App() {
           <div className="mx-auto flex max-w-[460px] items-center gap-2">
             <button
               type="button"
-              onClick={() => setBookingClinic(selectedClinic)}
+              onClick={() => setIsBookingOpen(true)}
               className="flex min-h-[44px] flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#229A5E] px-3 py-2 text-xs font-bold text-white shadow-sm transition-colors hover:bg-[#1C824F] whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#229A5E]"
             >
               <MessageCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
-              Agendar pelo WhatsApp
+              Agendar · Clínica Docta
             </button>
             <a
               href={DOCTOR_PROFILE.phoneHref}
@@ -814,14 +808,10 @@ export default function App() {
 
       {/* Clinic Appointment Form Modal */}
       <ClinicBookingModal
-        clinicId={bookingClinic}
+        isOpen={isBookingOpen}
         initialReason={selectedReason}
         initialChildNote={childNote}
-        onClose={() => setBookingClinic(null)}
-        onClinicChange={(id) => {
-          setBookingClinic(id);
-          setSelectedClinic(id);
-        }}
+        onClose={() => setIsBookingOpen(false)}
       />
     </div>
   );
