@@ -454,29 +454,38 @@ export default function App() {
                         {clinic.summary}
                       </p>
 
-                      <div className="mt-3 rounded-xl border border-[#EFE3E5] bg-[#FDF9F8] p-3 text-xs">
-                        <p className="font-medium text-[#1E293B]">{clinic.bookingNote}</p>
-                        <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1">
-                          {clinic.phones.map((phone, idx) => (
-                            <span key={phone.display} className="inline-flex items-center gap-1.5">
-                              <a
-                                href={phone.href}
-                                className="inline-flex min-h-[32px] items-center font-semibold text-[#B86B77] tabular-nums hover:underline"
-                              >
-                                {phone.display}
-                              </a>
-                              {idx < clinic.phones.length - 1 && (
-                                <span aria-hidden="true" className="text-[#8A94A6]">
-                                  /
-                                </span>
-                              )}
-                            </span>
-                          ))}
+                      {clinic.supportsWhatsAppBooking ? (
+                        <div className="mt-3 rounded-xl border border-[#EFE3E5] bg-[#FDF9F8] p-3 text-xs">
+                          <p className="font-medium text-[#1E293B]">{clinic.bookingNote}</p>
+                          <p className="mt-1 text-[11px] leading-relaxed text-[#5A6577]">
+                            Preencha o formulário de agendamento ou ligue diretamente.
+                          </p>
                         </div>
-                      </div>
+                      ) : (
+                        <div className="mt-3 rounded-xl border border-[#EFE3E5] bg-[#FDF9F8] p-3 text-xs">
+                          <p className="font-medium text-[#1E293B]">{clinic.bookingNote}</p>
+                          <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1">
+                            {clinic.phones.map((phone, idx) => (
+                              <span key={phone.display} className="inline-flex items-center gap-1.5">
+                                <a
+                                  href={phone.href}
+                                  className="inline-flex min-h-[32px] items-center font-semibold text-[#B86B77] tabular-nums hover:underline"
+                                >
+                                  {phone.display}
+                                </a>
+                                {idx < clinic.phones.length - 1 && (
+                                  <span aria-hidden="true" className="text-[#8A94A6]">
+                                    /
+                                  </span>
+                                )}
+                              </span>
+                            ))}
+                          </div>
+                        </div>
+                      )}
                     </div>
 
-                    <div className="mt-4 flex items-center justify-between gap-3 border-t border-[#EFE3E5] pt-3">
+                    <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[#EFE3E5] pt-3">
                       <a
                         href={clinic.mapsUrl}
                         target="_blank"
@@ -488,13 +497,23 @@ export default function App() {
                       </a>
 
                       {clinic.supportsWhatsAppBooking ? (
-                        <button
-                          type="button"
-                          onClick={() => setIsBookingOpen(true)}
-                          className="min-h-[44px] cursor-pointer rounded-xl bg-[#B86B77] px-3.5 py-2 text-xs font-semibold text-white transition-colors duration-150 hover:bg-[#A15965] whitespace-nowrap focus-visible:outline-2 focus-visible:outline-[#B86B77]"
-                        >
-                          Agendar aqui
-                        </button>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <a
+                            href={clinic.phones[0].href}
+                            aria-label={`Ligar para ${clinic.name}`}
+                            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[#EFE3E5] bg-[#FDF9F8] px-3 py-2 text-xs font-semibold text-[#1E293B] transition-colors duration-150 hover:border-[#B86B77] hover:bg-[#F7EAEB] hover:text-[#B86B77] whitespace-nowrap focus-visible:outline-2 focus-visible:outline-[#B86B77]"
+                          >
+                            <Phone className="h-3.5 w-3.5 text-[#B86B77] shrink-0" aria-hidden="true" />
+                            <span>Ligar</span>
+                          </a>
+                          <button
+                            type="button"
+                            onClick={() => setIsBookingOpen(true)}
+                            className="min-h-[44px] cursor-pointer rounded-xl bg-[#B86B77] px-3.5 py-2 text-xs font-semibold text-white transition-colors duration-150 hover:bg-[#A15965] whitespace-nowrap focus-visible:outline-2 focus-visible:outline-[#B86B77]"
+                          >
+                            Agendar aqui
+                          </button>
+                        </div>
                       ) : (
                         <a
                           href={clinic.phones[0].href}
