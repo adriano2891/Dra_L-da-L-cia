@@ -174,16 +174,11 @@ export function ClinicBookingModal({
         >
           {/* Fixed Docta Clinic Info & 4Kids Phone Notice */}
           <div className="rounded-2xl border border-[#EFE3E5] bg-[#FDF9F8] p-3.5 text-xs">
-            <div className="flex items-start justify-between gap-3">
-              <div>
-                <p className="font-semibold text-[#1E293B]">
-                  Agendamento exclusivo para a {DOCTA_CLINIC.name}
-                </p>
-                <p className="mt-0.5 text-[#5A6577]">{DOCTA_CLINIC.addressLines[0]}</p>
-              </div>
-              <span className="shrink-0 font-semibold text-[#229A5E] tabular-nums">
-                {DOCTOR_PROFILE.phoneDisplay}
-              </span>
+            <div>
+              <p className="font-semibold text-[#1E293B]">
+                Agendamento exclusivo para a {DOCTA_CLINIC.name}
+              </p>
+              <p className="mt-0.5 text-[#5A6577]">{DOCTA_CLINIC.addressLines[0]}</p>
             </div>
             <div className="mt-2.5 flex flex-wrap items-center gap-x-2 gap-y-1 border-t border-[#EFE3E5] pt-2.5 text-[11px] text-[#5A6577]">
               <Phone className="h-3.5 w-3.5 text-[#B86B77] shrink-0" aria-hidden="true" />
@@ -444,8 +439,7 @@ export function ClinicBookingModal({
               Agendar agora
             </button>
             <p className="mt-2 text-center text-[11px] text-[#5A6577]">
-              Será redirecionado para o WhatsApp da {DOCTA_CLINIC.name} ({DOCTOR_PROFILE.phoneDisplay})
-              com os dados preenchidos.
+              Será redirecionado para o WhatsApp da {DOCTA_CLINIC.name} com os dados preenchidos.
             </p>
           </div>
         </form>
